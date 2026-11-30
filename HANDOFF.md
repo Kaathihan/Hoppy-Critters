@@ -58,9 +58,8 @@ Build and maintain **Hoppy Critters!**, a private, offline-capable, browser-base
   - `60` of `64` voice clips are Gemini 3.8 Flash TTS (`Kore`); `4` celebration clips (`celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat`) are temporary `Samantha` placeholders and are temporarily excluded from `crossy_math.js` rotation so zero robotic voices play live.
 
 ### Untested / Incomplete
-- **Deploy Web Audio sequencing fix (`js/core/voice.js`, `js/games/crossy_math.js`)**: Committed locally; awaiting user confirmation to run `scripts/deploy_assets.py`.
-- **Upgrade remaining 4 celebration clips to Gemini TTS**: Run `upgrade_voices_ai.py --provider gemini` for `celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat` once quota resets, then deploy all `77` assets via `scripts/deploy_assets.py` (with user confirmation).
-- **Live Browser Playtest after Story Gates / Cosmetics deploy**: Spot-check `$HOPPY_BASE_URL/?code=$FAMILY_CODE&kid=Test` on Mac/iPhone once deployed.
+- **Upgrade remaining 4 celebration clips to Gemini TTS**: Run `upgrade_voices_ai.py --provider gemini` for `celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat` once quota resets, then deploy via `scripts/deploy_assets.py` (with user confirmation).
+- **Live Browser Playtest after Web Audio sequencing deploy**: Spot-check `$HOPPY_BASE_URL/?code=$FAMILY_CODE&kid=Test` on iPhone Safari and Mac to confirm seamless lock/story audio.
 - **Legacy v1 E2E Script**: `tests/e2e/run_e2e.py` is from v1 (replaced by `tests/e2e/run_e2e_v2.py`).
 
 ---

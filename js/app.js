@@ -346,13 +346,26 @@
 
     function startHubPortraitLoop() {
       if (hubAnimRaf !== null || !hubCritterCanvas || !Voxel3D) return;
+      if (!hubCritterCanvas.dataset.accBound) {
+        hubCritterCanvas.dataset.accBound = '1';
+        hubCritterCanvas.style.cursor = 'pointer';
+        hubCritterCanvas.addEventListener('click', function () {
+          var accs = Array.isArray(profile.unlockedAccessories) ? profile.unlockedAccessories : ['none'];
+          if (accs.length <= 1) return;
+          var curIdx = accs.indexOf(profile.selectedAccessory || 'none');
+          profile.selectedAccessory = accs[(curIdx + 1) % accs.length];
+          saveCurrentProfile();
+          if (Audio && typeof Audio.play === 'function') Audio.play('click');
+          Voxel3D.drawCritterPortrait(hubCritterCanvas, profile.selectedCritter, (Date.now() - hubStartMs) / 1000, profile.selectedWorld, profile.selectedAccessory);
+        });
+      }
       function tick() {
         if (activeScreen !== 'hub') {
           hubAnimRaf = null;
           return;
         }
         var t = (Date.now() - hubStartMs) / 1000;
-        Voxel3D.drawCritterPortrait(hubCritterCanvas, profile.selectedCritter, t, profile.selectedWorld);
+        Voxel3D.drawCritterPortrait(hubCritterCanvas, profile.selectedCritter, t, profile.selectedWorld, profile.selectedAccessory);
         hubAnimRaf = root.requestAnimationFrame(tick);
       }
       if (typeof root.requestAnimationFrame === 'function') {
@@ -506,7 +519,7 @@
       }
 
       if (hubCritterCanvas && Voxel3D) {
-        Voxel3D.drawCritterPortrait(hubCritterCanvas, profile.selectedCritter, (Date.now() - hubStartMs) / 1000, profile.selectedWorld);
+        Voxel3D.drawCritterPortrait(hubCritterCanvas, profile.selectedCritter, (Date.now() - hubStartMs) / 1000, profile.selectedWorld, profile.selectedAccessory);
       }
     }
 

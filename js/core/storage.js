@@ -41,6 +41,19 @@
     return w.id;
   });
 
+  var ACCESSORY_CATALOG = [
+    { id: 'none', name: 'No Hat', emoji: '🐾' },
+    { id: 'crown', name: 'Golden Crown', emoji: '👑' },
+    { id: 'wizard', name: 'Magic Hat', emoji: '🧙' },
+    { id: 'sunglasses', name: 'Cool Shades', emoji: '😎' },
+    { id: 'party', name: 'Party Hat', emoji: '🎉' },
+    { id: 'bowtie', name: 'Cute Bow', emoji: '🎀' }
+  ];
+
+  var VALID_ACCESSORY_IDS = ACCESSORY_CATALOG.map(function (a) {
+    return a.id;
+  });
+
   var RECOGNIZED_PROFILE_KEYS = [
     'version',
     'playerName',
@@ -57,6 +70,8 @@
     'totalAttempts',
     'selectedCritter',
     'unlockedCritters',
+    'selectedAccessory',
+    'unlockedAccessories',
     'selectedWorld',
     'cozyMode',
     'soundEnabled',
@@ -287,6 +302,8 @@
       totalAttempts: 0,
       selectedCritter: 'bunny',
       unlockedCritters: ['bunny'],
+      selectedAccessory: 'none',
+      unlockedAccessories: ['none'],
       selectedWorld: 'meadow',
       cozyMode: false,
       soundEnabled: true,
@@ -332,6 +349,20 @@
         ? src.selectedCritter
         : 'bunny';
 
+    var rawAcc = Array.isArray(src.unlockedAccessories) ? src.unlockedAccessories : ['none'];
+    var accSet = { none: true };
+    for (var ai = 0; ai < rawAcc.length; ai++) {
+      if (VALID_ACCESSORY_IDS.indexOf(rawAcc[ai]) !== -1) accSet[rawAcc[ai]] = true;
+    }
+    var unlockedAccessories = [];
+    for (var aj = 0; aj < VALID_ACCESSORY_IDS.length; aj++) {
+      if (accSet[VALID_ACCESSORY_IDS[aj]]) unlockedAccessories.push(VALID_ACCESSORY_IDS[aj]);
+    }
+    var selectedAccessory =
+      typeof src.selectedAccessory === 'string' && accSet[src.selectedAccessory]
+        ? src.selectedAccessory
+        : 'none';
+
     var unlockedWorlds = getUnlockedWorldsForCritters(unlockedList);
     var selectedWorld =
       isValidWorldId(src.selectedWorld) && unlockedWorlds.indexOf(src.selectedWorld) !== -1
@@ -365,6 +396,8 @@
       totalAttempts: totalAttempts,
       selectedCritter: selectedCritter,
       unlockedCritters: unlockedList,
+      selectedAccessory: selectedAccessory,
+      unlockedAccessories: unlockedAccessories,
       selectedWorld: selectedWorld,
       cozyMode: Boolean(src.cozyMode),
       soundEnabled: src.soundEnabled === undefined ? true : Boolean(src.soundEnabled),
@@ -669,11 +702,27 @@
     };
   }
 
+  function unlockNextAccessory(profile) {
+    if (!profile || typeof profile !== 'object') return { unlocked: false, accessory: null };
+    if (!Array.isArray(profile.unlockedAccessories)) profile.unlockedAccessories = ['none'];
+    for (var i = 1; i < ACCESSORY_CATALOG.length; i++) {
+      var acc = ACCESSORY_CATALOG[i];
+      if (profile.unlockedAccessories.indexOf(acc.id) === -1) {
+        profile.unlockedAccessories.push(acc.id);
+        profile.selectedAccessory = acc.id;
+        return { unlocked: true, accessory: acc };
+      }
+    }
+    return { unlocked: false, accessory: null };
+  }
+
   EduGames.Storage = {
     STORAGE_KEY: STORAGE_KEY,
     CRITTER_UNLOCKS: CRITTER_UNLOCKS,
     CRITTER_CATALOG: CRITTER_CATALOG,
     VALID_CRITTER_IDS: VALID_CRITTER_IDS,
+    ACCESSORY_CATALOG: ACCESSORY_CATALOG,
+    VALID_ACCESSORY_IDS: VALID_ACCESSORY_IDS,
     WORLD_CATALOG: WORLD_CATALOG,
     VALID_WORLD_IDS: VALID_WORLD_IDS,
     createDefaultProfile: createDefaultProfile,
@@ -689,6 +738,7 @@
     getCritterById: getCritterById,
     getNextPrizeCost: getNextPrizeCost,
     hatchPrizeCritter: hatchPrizeCritter,
+    unlockNextAccessory: unlockNextAccessory,
     isMemoryFallback: isMemoryFallback,
     _setStorageBackend: _setStorageBackend
   };

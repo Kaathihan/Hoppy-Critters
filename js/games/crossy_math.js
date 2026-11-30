@@ -1113,7 +1113,26 @@
         spawnParticles(doorCol, z.startRow, 0.8, ['#FFD43B', '#63E6BE', '#FF8FAB', '#74C0FC'], 18);
         spawnPopup(doorCol, z.startRow, '+' + coinsWon + ' 🪙', '#FFD43B');
         playSfx('door_open');
-        speakClip(streak >= 3 ? 'awesome' : 'yay_coins');
+
+        var unlockedAcc = null;
+        if (profile && storage && typeof storage.unlockNextAccessory === 'function') {
+          if (adaptResult.promoted || (streak > 0 && streak % 3 === 0)) {
+            var accRes = storage.unlockNextAccessory(profile);
+            if (accRes && accRes.unlocked && accRes.accessory) {
+              unlockedAcc = accRes.accessory;
+            }
+          }
+        }
+        if (adaptResult.promoted) {
+          spawnPopup(doorCol, z.startRow + 0.6, '🌟 POWER UP!', '#63E6BE');
+          speakClip('milestone_up');
+        } else if (unlockedAcc) {
+          spawnPopup(doorCol, z.startRow + 0.6, unlockedAcc.emoji + ' NEW STYLE!', '#FF8FAB');
+          speakClip('new_hat');
+        } else {
+          var celClips = ['celebrate_1', 'celebrate_2', 'celebrate_3', 'yay_coins', 'awesome'];
+          speakClip(celClips[(sessionCorrect + streak) % celClips.length]);
+        }
 
         // Auto-hop cleanly through the chosen door if standing on approach row
         if (player.row === z.approachRow && player.hopTimer === 0) {
@@ -1458,7 +1477,8 @@
                 oops: player.oopsTimer > 0,
                 shield: shieldTimer > 0,
                 blink: blink,
-                time: elapsedTime
+                time: elapsedTime,
+                accessory: profile ? profile.selectedAccessory : 'none'
               });
             }
           });

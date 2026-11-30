@@ -147,13 +147,18 @@
     assertEqual(pat.mode, 'pattern');
     assert(typeof pat.spokenPrompt === 'string' && pat.spokenPrompt.length > 0);
 
-    // Silent promotion from Level 0 -> Level 1 after 5 strong answers (streak >= 4)
+    // Mastery promotion from Level 0 -> Level 1 after 8 strong answers (streak >= 5)
     var p = Storage.resetProfile();
-    for (var s = 0; s < 5; s++) {
+    for (var s = 0; s < 8; s++) {
       var q0 = Curriculum.generateQuestion(p.currentTier, { rng: rng });
       Curriculum.recordAnswer(p, q0, true);
     }
     assertEqual(p.currentTier, 1, 'silently promoted from Level 0 to Level 1');
+
+    // Cosmetic accessory unlock & persistence
+    var accUnlock = Storage.unlockNextAccessory(p);
+    assertEqual(accUnlock.unlocked, true);
+    assertEqual(p.selectedAccessory, 'crown');
   });
 
   runTest('4. Voice manifest & Telemetry skill aggregation / offline remote hook', function () {
@@ -177,7 +182,7 @@
         assertEqual(sq.voiceClips[1], 'num_' + sq.a);
         assert(sq.voiceClips[2].indexOf('story_') === 0);
         assertEqual(sq.voiceClips[3], 'num_' + sq.b);
-        assertEqual(sq.voiceClips[4], 'how_many_left');
+        assert(sq.voiceClips[4] === 'how_many_left' || sq.voiceClips[4] === 'story_still_left');
         break;
       }
     }

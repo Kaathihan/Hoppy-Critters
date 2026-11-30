@@ -521,6 +521,31 @@
     drawVoxelBox(ctx, cam, wx - 0.15, wy - hd * 0.53, headZ + 0.18, 0.07, 0.04, eyeH, '#2B2D42', { highlightTop: false });
     drawVoxelBox(ctx, cam, wx + 0.08, wy - hd * 0.53, headZ + 0.18, 0.07, 0.04, eyeH, '#2B2D42', { highlightTop: false });
 
+    // Optional cosmetic customizer accessories!
+    var acc = a.accessory || 'none';
+    if (acc === 'crown') {
+      drawVoxelBox(ctx, cam, wx - 0.15, wy - 0.13, headZ + hh + 0.02, 0.30, 0.26, 0.10, '#FFD43B');
+      drawVoxelBox(ctx, cam, wx - 0.15, wy - 0.13, headZ + hh + 0.12, 0.08, 0.08, 0.08, '#FFD43B');
+      drawVoxelBox(ctx, cam, wx - 0.04, wy - 0.13, headZ + hh + 0.12, 0.08, 0.08, 0.11, '#FF6B6B');
+      drawVoxelBox(ctx, cam, wx + 0.07, wy - 0.13, headZ + hh + 0.12, 0.08, 0.08, 0.08, '#FFD43B');
+    } else if (acc === 'wizard') {
+      drawVoxelBox(ctx, cam, wx - 0.24, wy - 0.20, headZ + hh + 0.01, 0.48, 0.40, 0.06, '#7950F2');
+      drawVoxelBox(ctx, cam, wx - 0.14, wy - 0.12, headZ + hh + 0.07, 0.28, 0.24, 0.18, '#5F3DC4');
+      drawVoxelBox(ctx, cam, wx - 0.07, wy - 0.06, headZ + hh + 0.25, 0.14, 0.12, 0.14, '#FFD43B');
+    } else if (acc === 'sunglasses') {
+      drawVoxelBox(ctx, cam, wx - 0.20, wy - hd * 0.57, headZ + 0.16, 0.16, 0.05, 0.11, '#1E1E2E', { highlightTop: false });
+      drawVoxelBox(ctx, cam, wx + 0.04, wy - hd * 0.57, headZ + 0.16, 0.16, 0.05, 0.11, '#1E1E2E', { highlightTop: false });
+      drawVoxelBox(ctx, cam, wx - 0.04, wy - hd * 0.57, headZ + 0.21, 0.08, 0.04, 0.04, '#FFD43B', { highlightTop: false });
+    } else if (acc === 'party') {
+      drawVoxelBox(ctx, cam, wx - 0.13, wy - 0.11, headZ + hh + 0.01, 0.26, 0.22, 0.14, '#FF6B9D');
+      drawVoxelBox(ctx, cam, wx - 0.08, wy - 0.07, headZ + hh + 0.15, 0.16, 0.14, 0.14, '#4DABF7');
+      drawVoxelBox(ctx, cam, wx - 0.05, wy - 0.04, headZ + hh + 0.29, 0.10, 0.08, 0.08, '#FFD43B');
+    } else if (acc === 'bowtie') {
+      drawVoxelBox(ctx, cam, wx - 0.14, wy - bd * 0.55, z + 0.28, 0.11, 0.06, 0.09, '#FF6B9D');
+      drawVoxelBox(ctx, cam, wx + 0.03, wy - bd * 0.55, z + 0.28, 0.11, 0.06, 0.09, '#FF6B9D');
+      drawVoxelBox(ctx, cam, wx - 0.03, wy - bd * 0.56, z + 0.30, 0.06, 0.06, 0.05, '#FFD43B');
+    }
+
     if (happy) {
       var starPt = project(wx, wy, headZ + hh + 0.42, cam);
       ctx.save();
@@ -540,7 +565,7 @@
     }
   }
 
-  function drawCritterPortrait(canvas, critterId, timeSec, worldId) {
+  function drawCritterPortrait(canvas, critterId, timeSec, worldId, accessoryId) {
     if (!canvas || typeof canvas.getContext !== 'function') return;
     var w = canvas.width || 180;
     var h = canvas.height || 150;
@@ -573,7 +598,8 @@
       squashX: 1 + (hopZ < 0.03 ? 0.08 : -0.04),
       squashY: 1 + (hopZ < 0.03 ? -0.08 : 0.06),
       time: t,
-      blink: Math.sin(t * 1.4) > 0.96
+      blink: Math.sin(t * 1.4) > 0.96,
+      accessory: accessoryId || 'none'
     });
   }
 

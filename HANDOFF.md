@@ -50,12 +50,15 @@ Build and maintain **Hoppy Critters!**, a private, offline-capable, browser-base
 ### Tested & Passing
 - **v2 Unit Tests**: `/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/unit/test_v2.js` → **9/9 suites pass** (covers storage migration, curriculum tiers 0–8, Story Gates, telemetry, voice manifest).
 - **v2 E2E Browser Tests**: `PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/run_e2e_v2.py` → **6/6 flows pass** (`file://` mode in headless Chrome via CDP, 0 console errors).
-- **Cute Story Gates (Levels 0–3) & 54 Gemini TTS Voice Clips (Local + Live Deployed)**:
-  - Added rotating cute adventure themes for Levels 0–3 (`gem`/💎, `potion`/🧪/🧙, `lock`/🔐/🪙, `feed`/🐻/🍓/🍪) in `js/core/curriculum.js`, `js/core/voice.js`, `js/games/crossy_math.js`, and `js/app.js`—making item tapping optional and keeping prompts conversational.
-  - All `67/67` assets (13 HTML/CSS/JS + 54 Gemini 3.8 Flash TTS `Kore` `.m4a` clips) are uploaded to live Cloudflare KV (`HOPPY_DATA`) via `scripts/deploy_assets.py`.
+- **Cute Story Gates (Levels 0–3), Voice Variations, Mastery Progression & Cosmetic Accessories (Local Complete)**:
+  - Anti-repeat story rotation + new themes (`star`/⭐, `garden`/🌸, `dragon`/🐉) and celebration/ending variations (`story_total_now`, `story_still_left`, `celebrate_1..3`, `milestone_up`, `new_hat`).
+  - Mastery promotion in `js/core/curriculum.js` now requires `>= 8` recent attempts at `>= 85%` accuracy with `streak >= 5` before advancing, triggering a celebratory milestone narration.
+  - Added cosmetic critter accessories (`crown`, `wizard`, `sunglasses`, `party`, `bowtie`) in `js/core/storage.js`, `js/core/voxel3d.js`, `js/games/crossy_math.js`, and `js/app.js` (unlocked on 3-gate streaks or mastery milestones; tap the hub critter to swap styles).
+  - `60` of `64` voice clips are Gemini 3.8 Flash TTS (`Kore`); `4` celebration clips (`celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat`) are temporary macOS `Samantha` `.m4a` placeholders until Gemini quota resets.
 
 ### Untested / Incomplete
-- **Live Browser Playtest after Story Gates deploy**: Spot-check `$HOPPY_BASE_URL/?code=$FAMILY_CODE&kid=Test` on Mac/iPhone to hear the new Story Gates flow.
+- **Upgrade remaining 4 celebration clips to Gemini TTS**: Run `upgrade_voices_ai.py --provider gemini` for `celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat` once quota resets, then deploy all `77` assets via `scripts/deploy_assets.py` (with user confirmation).
+- **Live Browser Playtest after Story Gates / Cosmetics deploy**: Spot-check `$HOPPY_BASE_URL/?code=$FAMILY_CODE&kid=Test` on Mac/iPhone once deployed.
 - **Legacy v1 E2E Script**: `tests/e2e/run_e2e.py` is from v1 (replaced by `tests/e2e/run_e2e_v2.py`).
 
 ---

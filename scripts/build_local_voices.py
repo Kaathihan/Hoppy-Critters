@@ -74,6 +74,16 @@ CLIPS: dict[str, str] = {
     "story_feed_sub_2": "and share",
     "story_potion_sub_1": "Time for a magic spell! You have",
     "story_potion_sub_2": "and pour",
+    "story_count_star": "Look at the glowing stars! How many stars do you see?",
+    "story_garden_add_1": "Let's plant pretty flowers in the garden! Put in",
+    "story_total_now": "How many do we have now?",
+    "story_dragon_sub_1": "A friendly baby dragon wants snacks! You have",
+    "story_still_left": "How many do you still have?",
+    "celebrate_1": "Woohoo! You nailed it!",
+    "celebrate_2": "High five! That was super smart!",
+    "celebrate_3": "Look at you go! Shiny coins!",
+    "milestone_up": "Woohoo! Your critter powered up! Ready for bigger adventures?",
+    "new_hat": "Ooh! You unlocked a cute new style for your critter!",
 }
 
 

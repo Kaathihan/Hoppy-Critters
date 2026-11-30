@@ -166,6 +166,23 @@
     };
   }
 
+  var lastStoryByOp = Object.create(null);
+
+  function pickNonRepeating(list, opKey, rng) {
+    var r = typeof rng === 'function' ? rng : Math.random;
+    if (!list || list.length === 0) return null;
+    if (list.length === 1) return list[0];
+    var prev = lastStoryByOp[opKey];
+    var candidates = [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id !== prev) candidates.push(list[i]);
+    }
+    var pool = candidates.length > 0 ? candidates : list;
+    var chosen = pool[Math.floor(r() * pool.length) % pool.length];
+    lastStoryByOp[opKey] = chosen.id;
+    return chosen;
+  }
+
   function pickStoryTheme(tier, op, rng) {
     if (tier > 3) return null;
     var r = typeof rng === 'function' ? rng : Math.random;
@@ -173,25 +190,40 @@
       var countThemes = [
         { id: 'gem', itemKind: 'gem', icon: '💎', clip: 'story_count_gem', text: 'Ooh, shiny treasure! How many gems are in the chest?' },
         { id: 'potion', itemKind: 'potion', icon: '🧪', clip: 'story_count_potion', text: 'Ooh, magic potions! How many glowing potions do we have?' },
-        { id: 'feed', itemKind: 'cookie', icon: '🍪', clip: 'story_count_feed', text: 'A cute little critter found yummy snacks! How many are there?' }
+        { id: 'feed', itemKind: 'cookie', icon: '🍪', clip: 'story_count_feed', text: 'A cute little critter found yummy snacks! How many are there?' },
+        { id: 'star', itemKind: 'star', icon: '⭐', clip: 'story_count_star', text: 'Look at the glowing stars! How many stars do you see?' }
       ];
-      return countThemes[Math.floor(r() * countThemes.length) % countThemes.length];
+      return pickNonRepeating(countThemes, 'count', r);
     }
     if (op === '+') {
       var addThemes = [
         { id: 'potion', itemKind: 'potion', icon: '🧪', clip1: 'story_potion_add_1', connector: 'and_more', textPrefix: "Let's brew a magic potion! Put in " },
         { id: 'treasure', itemKind: 'coin', icon: '🪙', clip1: 'story_treasure_add_1', connector: 'plus', textPrefix: 'Ooh, a treasure chest! You found ' },
-        { id: 'feed', itemKind: 'berry', icon: '🍓', clip1: 'story_feed_add_1', connector: 'and_more', textPrefix: 'Snack time for our furry friend! We have ' }
+        { id: 'feed', itemKind: 'berry', icon: '🍓', clip1: 'story_feed_add_1', connector: 'and_more', textPrefix: 'Snack time for our furry friend! We have ' },
+        { id: 'garden', itemKind: 'berry', icon: '🌸', clip1: 'story_garden_add_1', connector: 'and_more', textPrefix: "Let's plant pretty flowers in the garden! Put in " }
       ];
-      return addThemes[Math.floor(r() * addThemes.length) % addThemes.length];
+      var chosenAdd = pickNonRepeating(addThemes, '+', r);
+      if (chosenAdd) {
+        var useAlt = r() < 0.5;
+        chosenAdd.endClip = useAlt ? 'story_total_now' : 'story_altogether';
+        chosenAdd.endText = useAlt ? '! How many do we have now?' : '! How many altogether?';
+      }
+      return chosenAdd;
     }
     if (op === '-') {
       var subThemes = [
         { id: 'lock', itemKind: 'coin', icon: '🔐', clip1: 'story_lock_sub_1', clip2: 'story_lock_sub_2', text1: 'Uh oh, the magic door is locked! You have ', text2: ' and the lock needs ' },
         { id: 'feed', itemKind: 'cookie', icon: '🐻', clip1: 'story_feed_sub_1', clip2: 'story_feed_sub_2', text1: 'A sleepy bear wants a snack! You have ', text2: ' and share ' },
-        { id: 'potion', itemKind: 'potion', icon: '🧙', clip1: 'story_potion_sub_1', clip2: 'story_potion_sub_2', text1: 'Time for a magic spell! You have ', text2: ' and pour ' }
+        { id: 'potion', itemKind: 'potion', icon: '🧙', clip1: 'story_potion_sub_1', clip2: 'story_potion_sub_2', text1: 'Time for a magic spell! You have ', text2: ' and pour ' },
+        { id: 'dragon', itemKind: 'cookie', icon: '🐉', clip1: 'story_dragon_sub_1', clip2: 'story_feed_sub_2', text1: 'A friendly baby dragon wants snacks! You have ', text2: ' and share ' }
       ];
-      return subThemes[Math.floor(r() * subThemes.length) % subThemes.length];
+      var chosenSub = pickNonRepeating(subThemes, '-', r);
+      if (chosenSub) {
+        var useStill = r() < 0.5;
+        chosenSub.endClip = useStill ? 'story_still_left' : 'how_many_left';
+        chosenSub.endText = useStill ? '! How many do you still have?' : '! How many are left?';
+      }
+      return chosenSub;
     }
     return null;
   }
@@ -213,8 +245,8 @@
       if (storyTheme && storyTheme.clip1) {
         var joinWord = storyTheme.connector === 'plus' ? ' plus ' : ' and ';
         return {
-          voiceClips: [storyTheme.clip1, 'num_' + a, storyTheme.connector, 'num_' + b, 'story_altogether'],
-          spokenPrompt: storyTheme.textPrefix + a + joinWord + b + '! How many altogether?'
+          voiceClips: [storyTheme.clip1, 'num_' + a, storyTheme.connector, 'num_' + b, storyTheme.endClip || 'story_altogether'],
+          spokenPrompt: storyTheme.textPrefix + a + joinWord + b + (storyTheme.endText || '! How many altogether?')
         };
       }
       return {
@@ -225,8 +257,8 @@
     if (op === '-' && a >= 0 && a <= 20 && b >= 0 && b <= 20) {
       if (storyTheme && storyTheme.clip1) {
         return {
-          voiceClips: [storyTheme.clip1, 'num_' + a, storyTheme.clip2, 'num_' + b, 'how_many_left'],
-          spokenPrompt: storyTheme.text1 + a + storyTheme.text2 + b + '! How many are left?'
+          voiceClips: [storyTheme.clip1, 'num_' + a, storyTheme.clip2, 'num_' + b, storyTheme.endClip || 'how_many_left'],
+          spokenPrompt: storyTheme.text1 + a + storyTheme.text2 + b + (storyTheme.endText || '! How many are left?')
         };
       }
       if (tier <= 3 && a <= 10) {
@@ -1084,9 +1116,9 @@
       }
 
       if (
-        recent.length >= 5 &&
+        recent.length >= 8 &&
         recentCorrect / recent.length >= 0.85 &&
-        activeStats.streak >= 4 &&
+        activeStats.streak >= 5 &&
         activeTier < 8
       ) {
         profile.currentTier = activeTier + 1;

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoppy Critters!</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23FFD43B' stroke='%233D314A' stroke-width='4'/%3E%3Cellipse cx='24' cy='21' rx='5' ry='11' fill='%23FFF5F7' stroke='%233D314A' stroke-width='2.5'/%3E%3Cellipse cx='40' cy='21' rx='5' ry='11' fill='%23FFF5F7' stroke='%233D314A' stroke-width='2.5'/%3E%3Cellipse cx='32' cy='39' rx='16' ry='14' fill='%23FFF5F7' stroke='%233D314A' stroke-width='3'/%3E%3Ccircle cx='26' cy='37' r='2.5' fill='%232B2D42'/%3E%3Ccircle cx='38' cy='37' r='2.5' fill='%232B2D42'/%3E%3Ccircle cx='32' cy='42' r='2.5' fill='%23FF758F'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/core/storage.js"></script>
+  <script defer src="js/core/curriculum.js"></script>
+  <script defer src="js/core/telemetry.js"></script>
+  <script defer src="js/core/voice.js"></script>
+  <script defer src="js/core/audio.js"></script>
+  <script defer src="js/core/renderer_helpers.js"></script>
+  <script defer src="js/core/voxel3d.js"></script>
+  <script defer src="js/games/crossy_math.js"></script>
+  <script defer src="js/games/bubble_math.js"></script>
+  <script defer src="js/games/rocket_hop.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- ==================== TOY-FIRST ARCADE HUB ==================== -->
+    <section id="hub-screen" data-testid="hub-screen" class="screen-view" aria-label="Hoppy Critters Arcade">
+      <header class="hub-header">
+        <div class="hub-brand">
+          <div class="brand-emblem" aria-hidden="true">🐾</div>
+          <div class="brand-text">
+            <h1>Hoppy Critters!</h1>
+          </div>
+        </div>
+
+        <div class="hub-status">
+          <div class="status-pill coins-pill" data-testid="coins-count" aria-live="polite">🪙 0</div>
+          <div class="status-pill egg-pill" data-testid="egg-progress-pill" aria-live="polite">🥚 0 / 15</div>
+          <div class="status-pill crown-pill" data-testid="best-distance-pill" aria-live="polite">👑 0</div>
+          <div class="status-pill critters-pill" data-testid="critter-count-pill" aria-live="polite">🐾 1 / 12</div>
+        </div>
+
+        <div class="hub-controls">
+          <button type="button" class="control-btn voice-btn" data-testid="voice-btn" aria-pressed="true" aria-label="Toggle Voice">🔊</button>
+          <button type="button" class="control-btn mute-btn" data-testid="mute-btn" aria-pressed="false" aria-label="Toggle Sound">🎶</button>
+          <button type="button" class="control-btn bgm-btn" data-testid="bgm-btn" aria-pressed="false" aria-label="Toggle Music">🎵</button>
+          <button type="button" class="control-btn grownup-btn" data-testid="grownup-btn" aria-haspopup="dialog" aria-label="Grown-Ups">⚙️</button>
+        </div>
+      </header>
+
+      <!-- HERO STAGE: 3D Critter + Play CTA + Mystery Prize Machine -->
+      <section class="hub-hero-v2" aria-label="Play and Mystery Eggs">
+        <div class="buddy-card">
+          <canvas id="hub-critter-canvas" data-testid="hub-critter-canvas" width="240" height="176" aria-label="Your critter buddy"></canvas>
+          <div class="buddy-footer">
+            <strong class="buddy-name" data-testid="hub-critter-name">Sunny Bunny</strong>
+            <button type="button" class="play-hero-btn" data-testid="play-crossy-btn">▶️ PLAY!</button>
+          </div>
+        </div>
+
+        <div class="prize-machine-card" data-testid="prize-machine-card">
+          <div class="prize-dome" data-testid="prize-dome" aria-hidden="true">
+            <span class="egg-bounce egg-1">🥚</span>
+            <span class="egg-bounce egg-2">🎁</span>
+            <span class="egg-bounce egg-3">🥚</span>
+          </div>
+          <div class="prize-info">
+            <div class="prize-title">🎁 Mystery Egg</div>
+            <div class="prize-meter-track" aria-hidden="true">
+              <div class="prize-meter-fill" data-testid="prize-meter-fill" style="width: 0%;"></div>
+            </div>
+            <button type="button" class="prize-hatch-btn" data-testid="prize-hatch-btn">🪙 15</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORLD PICKER STRIP -->
+      <section class="worlds-strip" aria-label="Choose World">
+        <div class="world-pills" data-testid="world-picker"></div>
+      </section>
+
+      <!-- BONUS GAMES -->
+      <section class="games-section" aria-label="More Games">
+        <div class="games-grid-v2">
+          <button type="button" class="mini-game-card mini-bubble" data-testid="play-bubble-btn">
+            <span class="mini-icon">🫧</span>
+            <span class="mini-title">Bubble Pop!</span>
+            <span class="mini-go">▶️</span>
+          </button>
+          <button type="button" class="mini-game-card mini-rocket" data-testid="play-rocket-btn">
+            <span class="mini-icon">🚀</span>
+            <span class="mini-title">Rocket Blast!</span>
+            <span class="mini-go">▶️</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CRITTER CLUB (12 COLLECTIBLE VOXEL CRITTERS) -->
+      <section class="wardrobe-section" aria-label="Critter Club">
+        <div class="section-head-compact">
+          <h2>🐾 Critter Club</h2>
+          <span class="wardrobe-counter" data-testid="wardrobe-summary">1 / 12</span>
+        </div>
+        <div class="wardrobe-grid" data-testid="wardrobe-grid"></div>
+      </section>
+
+      <!-- STICKER TROPHY SHELF -->
+      <section class="trophy-section" aria-label="Sticker Shelf">
+        <div class="section-head-compact">
+          <h2>🏆 Stickers</h2>
+        </div>
+        <div class="trophy-grid" data-testid="trophy-grid"></div>
+      </section>
+    </section>
+
+    <!-- ==================== GAME SCREENS ==================== -->
+    <section id="crossy-screen" data-testid="crossy-screen" class="screen-view game-screen" hidden aria-label="Hoppy Critters"></section>
+    <section id="bubble-screen" data-testid="bubble-screen" class="screen-view game-screen" hidden aria-label="Bubble Pop"></section>
+    <section id="rocket-screen" data-testid="rocket-screen" class="screen-view game-screen" hidden aria-label="Rocket Blast"></section>
+  </main>
+
+  <!-- ==================== PRIZE HATCH CELEBRATION MODAL ==================== -->
+  <div id="prize-modal" data-testid="prize-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="prize-reveal-card">
+      <div class="prize-reveal-banner">🎉 NEW FRIEND! 🎉</div>
+      <canvas id="prize-reveal-canvas" data-testid="prize-reveal-canvas" width="220" height="170"></canvas>
+      <h2 class="prize-reveal-name" data-testid="prize-reveal-name">Splash Ducky</h2>
+      <p class="prize-reveal-world" data-testid="prize-reveal-world" hidden></p>
+      <button type="button" class="play-hero-btn" data-testid="prize-modal-ok-btn">Woohoo! ▶️</button>
+    </div>
+  </div>
+
+  <!-- ==================== PRIVATE GROWN-UP CORNER ==================== -->
+  <div id="grownup-modal" data-testid="grownup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="grownup-modal-title" hidden>
+    <div class="modal-card">
+      <header class="modal-header">
+        <div>
+          <h2 id="grownup-modal-title">Grown-Up Corner</h2>
+          <p class="modal-subtitle">Private progress tracker, adaptive level &amp; play-log export</p>
+        </div>
+        <button type="button" class="secondary-btn close-modal-btn" data-testid="close-grownup-btn" aria-label="Close Grown-Up Corner">✕ Close</button>
+      </header>
+
+      <div class="gate-panel" data-testid="parent-gate-panel">
+        <p class="gate-prompt" data-testid="parent-gate-question">Grown-Up Check: Solve 4 × 5 + 3 = ?</p>
+        <div class="gate-form-row">
+          <input type="text" inputmode="numeric" class="gate-input" data-testid="parent-gate-input" aria-label="Parent gate answer" placeholder="Answer">
+          <button type="button" class="primary-btn" data-testid="parent-gate-submit">Unlock</button>
+        </div>
+        <p class="gate-error" data-testid="parent-gate-error" role="alert" hidden></p>
+      </div>
+
+      <div class="dashboard-panel" data-testid="grownup-dashboard-panel" hidden>
+        <div class="dash-summary-grid">
+          <div class="dash-stat-box">
+            <span class="dash-stat-label">Current Level</span>
+            <strong data-testid="dash-current-tier">Level 0 · Count &amp; Match</strong>
+          </div>
+          <div class="dash-stat-box">
+            <span class="dash-stat-label">Best Hops</span>
+            <strong data-testid="dash-best-distance">0</strong>
+          </div>
+          <div class="dash-stat-box">
+            <span class="dash-stat-label">Coins / Critters</span>
+            <strong data-testid="dash-total-stars">0 🪙 · 1/12</strong>
+          </div>
+          <div class="dash-stat-box">
+            <span class="dash-stat-label">Overall Accuracy</span>
+            <strong data-testid="dash-accuracy">—</strong>
+          </div>
+        </div>
+
+        <div class="dash-controls-row">
+          <div class="dash-field">
+            <label for="player-name-input">Kid Name:</label>
+            <input type="text" id="player-name-input" data-testid="player-name-input" maxlength="20" value="Sprout">
+          </div>
+          <div class="dash-field">
+            <label for="manual-tier-select">Skill Level:</label>
+            <select id="manual-tier-select" data-testid="manual-tier-select">
+              <option value="0">Level 0 · Count &amp; Match (1–6)</option>
+              <option value="1">Level 1 · Little Sums (Add within 5)</option>
+              <option value="2">Level 2 · Cookie Take-Away (Sub within 5)</option>
+              <option value="3">Level 3 · Hopper (Add/Sub within 10)</option>
+              <option value="4">Level 4 · Runner (Mixed ±10 &amp; Doubles)</option>
+              <option value="5">Level 5 · Explorer (Add within 20)</option>
+              <option value="6">Level 6 · Champion (Sub 20 &amp; Missing Addend)</option>
+              <option value="7">Level 7 · Rocket (Place Value &amp; 2-Digit ±)</option>
+              <option value="8">Level 8 · Trailblazer (Grade 2 Bridge)</option>
+            </select>
+          </div>
+          <button type="button" class="control-btn" data-testid="modal-cozy-toggle-btn" aria-pressed="false">Cozy Mode: Off</button>
+          <button type="button" class="control-btn" data-testid="modal-voice-toggle-btn" aria-pressed="true">Voice: On</button>
+        </div>
+
+        <section class="dash-section">
+          <h3>Private Skill Breakdown</h3>
+          <div class="tier-stats-list" data-testid="skill-summary-list"></div>
+        </section>
+
+        <div class="dash-two-col">
+          <section class="dash-section">
+            <h3>Needs Extra Practice</h3>
+            <div class="review-queue-list" data-testid="review-queue-list"></div>
+          </section>
+
+          <section class="dash-section">
+            <h3>Recent Activity Log</h3>
+            <div class="session-log-list" data-testid="session-log-list"></div>
+          </section>
+        </div>
+
+        <section class="dash-section backup-section">
+          <h3>Private Log Export &amp; Backup</h3>
+          <div class="backup-actions">
+            <button type="button" class="secondary-btn" data-testid="export-btn">Export Private Log JSON</button>
+            <button type="button" class="secondary-btn" data-testid="copy-summary-btn">Copy Text Summary</button>
+            <button type="button" class="secondary-btn" data-testid="import-btn">Import Backup JSON</button>
+            <button type="button" class="danger-btn" data-testid="reset-btn">Reset Profile</button>
+          </div>
+          <textarea class="json-textarea" data-testid="profile-json-textarea" rows="5" aria-label="Profile and telemetry JSON" placeholder="Exported private report JSON appears here."></textarea>
+          <p class="status-msg" data-testid="import-export-status" role="status" aria-live="polite"></p>
+          <div class="reset-confirm-bar" data-testid="reset-confirm-bar" hidden>
+            <span>Are you sure? This clears all coins, critters, and play history.</span>
+            <div class="reset-confirm-actions">
+              <button type="button" class="danger-btn" data-testid="reset-confirm-btn">Yes, Reset Everything</button>
+              <button type="button" class="secondary-btn" data-testid="reset-cancel-btn">Cancel</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

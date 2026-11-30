@@ -54,9 +54,11 @@ Build and maintain **Hoppy Critters!**, a private, offline-capable, browser-base
   - Anti-repeat story rotation + new themes (`star`/⭐, `garden`/🌸, `dragon`/🐉) and celebration/ending variations (`story_total_now`, `story_still_left`, `celebrate_1..3`, `milestone_up`, `new_hat`).
   - Mastery promotion in `js/core/curriculum.js` now requires `>= 8` recent attempts at `>= 85%` accuracy with `streak >= 5` before advancing, triggering a celebratory milestone narration.
   - Added cosmetic critter accessories (`crown`, `wizard`, `sunglasses`, `party`, `bowtie`) in `js/core/storage.js`, `js/core/voxel3d.js`, `js/games/crossy_math.js`, and `js/app.js` (unlocked on 3-gate streaks or mastery milestones; tap the hub critter to swap styles).
-  - `60` of `64` voice clips are Gemini 3.8 Flash TTS (`Kore`); `4` celebration clips (`celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat`) are temporary macOS `Samantha` `.m4a` placeholders until Gemini quota resets.
+  - Added Web Audio `AudioContext` + `decodeAudioData` seamless sequence scheduling in `js/core/voice.js` for `http:`/`https:` (eliminates iOS Safari mid-sentence `NotAllowedError` fallbacks to robotic `speechSynthesis` and trims clip transition gaps), while keeping `<audio>` fallback for `file://`.
+  - `60` of `64` voice clips are Gemini 3.8 Flash TTS (`Kore`); `4` celebration clips (`celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat`) are temporary `Samantha` placeholders and are temporarily excluded from `crossy_math.js` rotation so zero robotic voices play live.
 
 ### Untested / Incomplete
+- **Deploy Web Audio sequencing fix (`js/core/voice.js`, `js/games/crossy_math.js`)**: Committed locally; awaiting user confirmation to run `scripts/deploy_assets.py`.
 - **Upgrade remaining 4 celebration clips to Gemini TTS**: Run `upgrade_voices_ai.py --provider gemini` for `celebrate_2`, `celebrate_3`, `milestone_up`, `new_hat` once quota resets, then deploy all `77` assets via `scripts/deploy_assets.py` (with user confirmation).
 - **Live Browser Playtest after Story Gates / Cosmetics deploy**: Spot-check `$HOPPY_BASE_URL/?code=$FAMILY_CODE&kid=Test` on Mac/iPhone once deployed.
 - **Legacy v1 E2E Script**: `tests/e2e/run_e2e.py` is from v1 (replaced by `tests/e2e/run_e2e_v2.py`).

@@ -75,6 +75,10 @@
   var currentAudio = null;
   var audioBasePath = 'audio/voice/';
   var audioCache = Object.create(null);
+  var voiceCtx = null;
+  var bufferCache = Object.create(null);
+  var bufferPromises = Object.create(null);
+  var activeSources = [];
 
   function isEnabled() {
     return enabled;
@@ -123,9 +127,20 @@
     } catch (_) {}
   }
 
+  function stopActiveSources() {
+    for (var i = 0; i < activeSources.length; i++) {
+      try {
+        activeSources[i].onended = null;
+        activeSources[i].stop(0);
+      } catch (_) {}
+    }
+    activeSources = [];
+  }
+
   function stop() {
     activeSeqId += 1;
     setAudioDucking(false);
+    stopActiveSources();
     if (currentAudio) {
       try {
         currentAudio.onended = null;
@@ -142,7 +157,77 @@
     }
   }
 
+  function canUseWebAudioFetch() {
+    try {
+      var proto = root.location ? root.location.protocol : '';
+      return (
+        (proto === 'http:' || proto === 'https:') &&
+        typeof root.fetch === 'function' &&
+        Boolean(root.AudioContext || root.webkitAudioContext)
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function ensureVoiceContext() {
+    if (!canUseWebAudioFetch()) return null;
+    if (!voiceCtx) {
+      var Ctx = root.AudioContext || root.webkitAudioContext;
+      voiceCtx = new Ctx();
+    }
+    if (voiceCtx && voiceCtx.state === 'suspended' && typeof voiceCtx.resume === 'function') {
+      try {
+        voiceCtx.resume();
+      } catch (_) {}
+    }
+    return voiceCtx;
+  }
+
+  function loadClipBuffer(clipId) {
+    if (bufferCache[clipId]) return Promise.resolve(bufferCache[clipId]);
+    if (bufferPromises[clipId]) return bufferPromises[clipId];
+    var ctx = ensureVoiceContext();
+    if (!ctx) return Promise.reject(new Error('no-web-audio'));
+    var p = root
+      .fetch(audioBasePath + clipId + '.m4a', { credentials: 'same-origin' })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.arrayBuffer();
+      })
+      .then(function (arr) {
+        return new Promise(function (resolve, reject) {
+          ctx.decodeAudioData(arr, resolve, reject);
+        });
+      })
+      .then(function (decoded) {
+        bufferCache[clipId] = decoded;
+        return decoded;
+      })
+      .catch(function (err) {
+        delete bufferPromises[clipId];
+        throw err;
+      });
+    bufferPromises[clipId] = p;
+    return p;
+  }
+
   function unlock() {
+    var ctx = ensureVoiceContext();
+    if (ctx) {
+      try {
+        var silent = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = silent;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (_) {}
+      var preloadIds = ['welcome', 'num_1', 'num_2', 'num_3', 'story_lock_sub_1', 'story_lock_sub_2', 'how_many_left'];
+      for (var i = 0; i < preloadIds.length; i++) {
+        loadClipBuffer(preloadIds[i]).catch(function () {});
+      }
+      return;
+    }
     if (!canUseAudioElement()) return;
     try {
       var probe = audioCache.num_1 || new root.Audio(audioBasePath + 'num_1.m4a');
@@ -251,6 +336,49 @@
             })
             .filter(Boolean)
             .join(' ');
+
+    if (canUseWebAudioFetch() && hasAllClipsInManifest(list)) {
+      var ctx = ensureVoiceContext();
+      if (ctx) {
+        setAudioDucking(true);
+        Promise.all(
+          list.map(function (id) {
+            return loadClipBuffer(id);
+          })
+        )
+          .then(function (buffers) {
+            if (!enabled || seqId !== activeSeqId) {
+              setAudioDucking(false);
+              return;
+            }
+            var t = ctx.currentTime + 0.02;
+            for (var bi = 0; bi < buffers.length; bi++) {
+              var buf = buffers[bi];
+              var src = ctx.createBufferSource();
+              src.buffer = buf;
+              src.connect(ctx.destination);
+              if (bi === buffers.length - 1) {
+                src.onended = function () {
+                  if (seqId === activeSeqId) {
+                    activeSources = [];
+                    setAudioDucking(false);
+                  }
+                };
+              }
+              src.start(t);
+              activeSources.push(src);
+              t += Math.max(0.08, buf.duration - 0.03);
+            }
+          })
+          .catch(function () {
+            if (seqId === activeSeqId) {
+              setAudioDucking(false);
+              speakTextInternal(derivedFallback, seqId);
+            }
+          });
+        return true;
+      }
+    }
 
     if (!canUseAudioElement() || !hasAllClipsInManifest(list)) {
       return speakTextInternal(derivedFallback, seqId);

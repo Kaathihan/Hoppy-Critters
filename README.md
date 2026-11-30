@@ -1,84 +1,93 @@
 # Hoppy Critters!
 
-Zero-install, 100% offline **3D isometric voxel Crossy Road** & mini-game arcade built for everyday play on a **MacBook Air**, iPad, or desktop browser—designed specifically for a 6-year-old non-reader with spoken voice narration, tap-to-count objects, collectible Mystery Eggs, and private grown-up progress tracking.
+A small, offline-friendly browser arcade built for young pre-readers—combining a 3D voxel-style road-hopper, a bubble popper, and a rocket pattern game with spoken stories and collectible critters.
 
 ---
 
-## Quick Launch on MacBook Air
+## Why I Built This
 
-You have **two easy ways** to play—no internet connection or app installation required:
+My niece loves playing Crossy Road on a tablet, and I wanted to make something similar that could quietly help her practice early counting, addition, and subtraction.
 
-1. **Instant Direct Launch (Zero Setup):**
-   Double-click **`index.html`** in Finder to open Hoppy Critters directly in Safari or Chrome (`file://` mode).
-2. **One-Click Local Server Launcher (Recommended for consistent Safari/Chrome storage):**
-   Double-click **`Play Games.command`** in Finder. It starts a private `127.0.0.1` local server with `python3` and opens the arcade in your browser automatically.
+When I first tested an early version with family around, I noticed two things right away:
+1. The moment grown-ups called it a *"learning game"*, she lost interest—nobody wants to play homework.
+2. She doesn't read yet, so any on-screen instructions meant an adult had to sit beside her reading everything out loud.
 
-> **macOS Gatekeeper tip:** The very first time you double-click `Play Games.command`, if macOS asks for confirmation, Control-click (right-click) `Play Games.command` → **Open**.
-
----
-
-## Games Included
-
-- **Hoppy Critters!** *(3D Isometric Voxel Crossy Road)*: Hop across colorful 3D meadows, busy voxel roads, train crossings, and drifting river logs while collecting shiny coins! Every ~7–8 rows brings a **3-Door Magic Treasure Gate** with spoken voice prompts and interactive tap-to-count fruits/cookies so non-readers never have to read instructions.
-- **Bubble Pop!**: Pop floating bubbles over the pond with spoken prompts and tap-to-count visual helpers.
-- **Rocket Blast!**: Complete visual picture & number patterns to fuel and launch the Moon Rocket!
+That changed how the whole project was built. Every screen in **Hoppy Critters!** is designed to feel like a toy first:
+- **Zero reading required**: Prompts are spoken aloud with short story setups (*locked treasure doors, sleepy bears wanting snacks, magic potions*) and visual objects she can tap to count if she wants.
+- **No "school" labels on kid screens**: No grades, timers, or harsh red X buzzers—just gentle nudges and another try.
+- **Motivation that actually works for kids**: Solving a gate earns coins to hatch **12 collectible critters** and unlock **4 worlds** (`Sunny Meadow`, `Candy Creek`, `Snow Village`, and `Rainbow Space`).
 
 ---
 
-## Mystery Prize Machine, 12 Critters & 4 Worlds
+## How It Helps
 
-- Collect coins (`🪙`) in any game to crank the **Mystery Egg** machine (`15 🪙` for the first 3 eggs, `25 🪙` after) and hatch **12 collectible 3D voxel critters**:
-  `Sunny Bunny`, `Splash Ducky`, `Mochi Kitty`, `Clever Foxy`, `Sprout Dino`, `Bamboo Panda`, `Chilly Penguin`, `Bouncy Froggy`, `Cocoa Puppy`, `Starry Owl`, `Rainbow Unicorn`, and `Spark Dragon`.
-- Hatching critters unlocks **4 3D Worlds**:
-  - 🌳 **Sunny Meadow** (Starter)
-  - 🍭 **Candy Creek** (`2 🐾`)
-  - ❄️ **Snow Village** (`4 🐾`)
-  - 🌌 **Rainbow Space** (`6 🐾`)
+- **Stealth adaptive pacing**: Starts at simple 1–3 visual counting (`Level 0`) and quietly adjusts up or down (`Levels 0–8`) based on recent accuracy and streaks—without ever announcing a "math test."
+- **Works anywhere, zero ads or accounts**: Runs directly from `index.html` on a laptop or tablet with no build step, no tracking, and no internet required.
+- **Optional private family hosting**: If you want to share it with family on phones or iPads and see which number facts need extra practice, you can self-host it privately on Cloudflare Workers behind a family passcode.
 
 ---
 
-## Controls
+## What's Inside
 
-- **Keyboard**: `Arrow Keys` / `W A S D` / `Space` to hop, `1` `2` `3` to pick doors/answers, `R` to hear voice again, `Esc` to return home.
-- **Trackpad / Touch / Mouse**: Swipe on the 3D canvas or tap the D-pad, fruits/cookies (voice counts aloud `1, 2, 3...`), doors, or `🔊` speaker button.
+- **Hoppy Critters!** — Crossy-style 3D isometric voxel lanes (roads, trains, river logs) with a **Magic Gate** every few rows.
+- **Bubble Pop!** — Floating number bubbles over a pond with visual counting helpers.
+- **Rocket Blast!** — Visual shape and number-pattern puzzles to launch a rocket.
+- **Grown-Up Corner (`⚙️`)** — Hidden behind a quick multiplication check so kids don't wander in; lets parents/family adjust the starting level, toggle Cozy Mode (no Game Over), or export a play summary.
 
 ---
 
-## Voice Narration (Offline + Optional Gemini TTS Upgrade)
+## Quick Start (Local / Offline)
 
-- Ships with 54 pre-baked `.m4a` voice clips in `audio/voice/` (numbers, story-framed Magic Gate prompts, and encouragement) plus automatic `speechSynthesis` fallback for dynamic prompts.
-- To regenerate or upgrade the voice clips with **Gemini TTS (`Kore`)**, export `GEMINI_API_KEY` and run:
+No Node, npm, or build tools needed—just plain HTML, CSS, and JavaScript:
+
+1. Clone or download this repository.
+2. Open `index.html` in Safari or Chrome (or double-click `Play Games.command` on macOS to start a local `python3` server).
+
+### Controls
+- **Touch / Mouse**: Swipe or tap the on-screen D-pad to hop, tap items to count aloud (`1, 2, 3...`), tap a door to answer, or tap `🔊` to replay the story.
+- **Keyboard**: `Arrow Keys` / `WASD` / `Space` to hop, `1` `2` `3` to choose a door, `R` to replay voice, `Esc` to return to the hub.
+
+---
+
+## Self-Hosting Privately on Cloudflare Workers (Optional)
+
+If you want a private URL to share with family (and a `/admin` dashboard to review play logs across devices):
+
+1. Deploy `cloudflare/worker.js` to a Cloudflare Worker with a KV namespace bound as `HOPPY_DATA`.
+2. Add two Worker secrets:
+   - `FAMILY_CODE` — passcode required to open the game (`/?code=<FAMILY_CODE>`)
+   - `ADMIN_TOKEN` — bearer token for `/admin` logs and asset uploads
+3. Upload the static site and 54 `.m4a` voice clips to KV:
+   ```zsh
+   HOPPY_BASE_URL="https://<your-worker>.workers.dev" \
+   HOPPY_ADMIN_TOKEN="<ADMIN_TOKEN>" \
+   python3 scripts/deploy_assets.py
+   ```
+4. Share `https://<your-worker>.workers.dev/?code=<FAMILY_CODE>` with family, and view logs at `/admin?token=<ADMIN_TOKEN>`.
+
+---
+
+## Voice Clips (Included + Optional AI Regeneration)
+
+- Ships with 54 pre-baked `.m4a` voice clips in `audio/voice/` (with automatic browser `speechSynthesis` fallback for higher-level dynamic prompts).
+- To regenerate or customize clips using Gemini TTS (`Kore`), export `GEMINI_API_KEY` and run:
   ```zsh
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/upgrade_voices_ai.py --provider gemini --pace 21
   ```
 
 ---
 
-## Self-Host Privately on Cloudflare Workers (Optional)
+## Running Tests
 
-Want to share your own private instance with family on phones/tablets with zero search-engine indexing and private play-log sync?
+On macOS (uses built-in JavaScriptCore `jsc` + Python 3 + Chrome CDP):
 
-1. Create a Cloudflare Worker using `cloudflare/worker.js` and bind a KV namespace named `HOPPY_DATA`.
-2. Add two Worker Secrets: `FAMILY_CODE` (passcode for family access) and `ADMIN_TOKEN` (bearer token for `/admin` logs and asset uploads).
-3. Upload the static site and `.m4a` clips to KV:
-   ```zsh
-   HOPPY_BASE_URL="https://<your-worker>.workers.dev" HOPPY_ADMIN_TOKEN="<ADMIN_TOKEN>" python3 scripts/deploy_assets.py
-   ```
-4. Share `https://<your-worker>.workers.dev/?code=<FAMILY_CODE>` with family, and view progress reports at `/admin?token=<ADMIN_TOKEN>`.
+```zsh
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/unit/test_v2.js
+PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/run_e2e_v2.py
+```
 
 ---
 
-## Private Grown-Up Corner & Play Telemetry
+## License
 
-All educational details and logs stay hidden from the kid behind **⚙️** in the top-right corner (protected by a multiplication check):
-- Edit **Kid Name** and **Skill Level (`Level 0: Count & Match` through `Level 8: Grade 2 Bridge`)**
-- Toggle **Cozy Mode** (infinite forgiving hops, no Game Over) & **Voice**
-- View **Private Skill Breakdown** (accuracy, average response time, tap-to-count usage per skill, and **Needs Extra Practice** facts)
-- View **Recent Activity Log**, **Export Private Log JSON**, or **Copy Text Summary** to share privately!
-- Includes `EduGames.Telemetry.configureRemoteSync({ endpointUrl, familyCode })` hook ready for private Cloudflare Workers hosting later.
-
----
-
-## More Ideas & Environment Inventory
-
-See **`CUSTOMIZATIONS_AND_GAME_IDEAS.md`** for a catalog of additional educational game ideas and a summary of local skills, plugins, and connectors.
+[MIT](LICENSE) — feel free to fork it, tweak the stories or critters for your own kids/family, and build on it.

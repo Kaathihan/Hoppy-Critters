@@ -2,6 +2,12 @@
 
 A small, offline-friendly browser arcade built for young pre-readers, combining a 3D voxel-style road-hopper, a bubble popper, and a rocket pattern game with spoken stories and collectible critters.
 
+**[Play it in your browser](https://kaathihan.github.io/Hoppy-Critters/)** (works on phones and tablets; progress stays on your device)
+
+[![tests](https://github.com/Kaathihan/Hoppy-Critters/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/Hoppy-Critters/actions/workflows/ci.yml)
+
+![Hoppy Critters gameplay: a voxel bunny crossing roads and a river toward numbered Magic Gate doors](docs/gameplay.jpg)
+
 ---
 
 ## Why I Built This
@@ -79,12 +85,15 @@ If you want a private URL to share with family (and a `/admin` dashboard to revi
 
 ## Running Tests
 
-On macOS (uses built-in JavaScriptCore `jsc` + Python 3 + Chrome CDP):
+From the repo root, on any OS with Node 18+ and Python 3.12+:
 
-```zsh
-/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/unit/test_v2.js
-PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/run_e2e_v2.py
+```bash
+node tests/run-node.js tests/unit/test_v2.js          # 9 unit suites
+CHROME_BIN="$(which google-chrome || which chromium)" \
+  PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/run_e2e_v2.py   # headless Chrome end-to-end
 ```
+
+On macOS you can still use JavaScriptCore directly: `jsc tests/unit/test_v2.js` (the E2E suite finds Chrome in `/Applications` by default). Both suites run on every push via GitHub Actions.
 
 ---
 

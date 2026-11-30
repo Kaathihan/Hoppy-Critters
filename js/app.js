@@ -188,8 +188,10 @@
 
     try {
       if (typeof window !== 'undefined' && window.location && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
-        remoteSyncEnabled = true;
-        if (Telemetry && typeof Telemetry.configureRemoteSync === 'function') {
+        // The public GitHub Pages demo has no /api/log backend, so keep progress local there.
+        var isStaticDemo = /\.github\.io$/i.test(window.location.hostname || '');
+        remoteSyncEnabled = !isStaticDemo;
+        if (remoteSyncEnabled && Telemetry && typeof Telemetry.configureRemoteSync === 'function') {
           Telemetry.configureRemoteSync({ endpointUrl: '/api/log', familyCode: '' });
         }
         if (typeof URLSearchParams === 'function' && window.location.search) {

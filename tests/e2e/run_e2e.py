@@ -30,7 +30,7 @@ if str(TESTS_E2E_DIR) not in sys.path:
 
 from cdp_harness import CDPError, ChromeCDPSession, _IS_VISIBLE_FN  # noqa: E402
 
-PROJECT_ROOT = Path("/Users/kaathihan/Documents/Games")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_URL = f"file://{PROJECT_ROOT / 'index.html'}"
 STORAGE_KEY = "sunny_sprout_arcade_v1"
 

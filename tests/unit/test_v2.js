@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  var ROOT = '/Users/kaathihan/Documents/Games';
+  // Run from the repo root: jsc tests/unit/test_v2.js  or  node tests/run-node.js tests/unit/test_v2.js
+  var ROOT = (typeof globalThis.CRITTERS_ROOT === 'string' && globalThis.CRITTERS_ROOT) || '.';
   load(ROOT + '/js/core/storage.js');
   load(ROOT + '/js/core/curriculum.js');
   load(ROOT + '/js/core/telemetry.js');

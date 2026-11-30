@@ -132,3 +132,11 @@ Use the Cloudflare MCP (`cloudflare_cloudflare` plugin) or Wrangler/API targetin
 - **Worker code**: Revert `cloudflare/worker.js` in git and redeploy the previous Worker version via Cloudflare Dashboard/MCP.
 - **Static assets / Audio**: `git checkout <commit> -- index.html css js audio` and re-run `scripts/deploy_assets.py` (with user confirmation).
 - **Stored KV / `localStorage` data**: Do **not** overwrite or clear `latest:*` / `log:*` KV keys or `sunny_sprout_arcade_v1` unless explicitly requested by the user.
+
+---
+
+## Update 2026-11-30: portable tests, CI, public demo
+- Unit tests no longer hardcode `/Users/kaathihan/...`; run from the repo root with `node tests/run-node.js tests/unit/<file>.js` (jsc still works).
+- E2E harness resolves the project root from its own path and accepts `CHROME_BIN` (verified with headless Chromium on Linux).
+- `.github/workflows/ci.yml` runs unit + E2E on every push; `.github/workflows/pages.yml` publishes only `index.html`, `css/`, `js/`, `audio/` to GitHub Pages.
+- On `*.github.io` the app skips `/api/log` remote sync (no backend there); self-hosted Worker deployments are unchanged.

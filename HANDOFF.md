@@ -91,7 +91,7 @@ Build and maintain **Hoppy Critters!**, a private, offline-capable, browser-base
 ### Suggested Next Improvements
 1. **Live audio & tablet/iPad Safari check**: Test `$HOPPY_BASE_URL/?code=$FAMILY_CODE` on iOS/iPadOS Safari (where audio unlock on first tap is strictest) and check `/admin` logs after a short play session.
 2. **Preload / warm voice clips + audio-unlock polish**: Ensure first-tap audio unlock in `js/core/voice.js` pre-warms `welcome.m4a` and common number clips so there is zero pause between sequential clips on mobile.
-3. **Real-kid playtest tuning**: Watch your niece play 5–10 minutes without coaching—if she still hesitates at Magic Gates or misses hops, tune lane speed / Magic Gate frequency in `js/games/crossy_math.js` or add visual finger-tap hints.
+3. **Real-kid playtest tuning**: Watch a kid play 5–10 minutes without coaching—if they still hesitate at Magic Gates or miss hops, tune lane speed / Magic Gate frequency in `js/games/crossy_math.js` or add visual finger-tap hints.
 4. **Remove or archive `tests/e2e/run_e2e.py`**: Once confirmed unused, remove the remaining v1 E2E script (keep `tests/e2e/cdp_harness.py`, which `run_e2e_v2.py` uses).
 
 ---

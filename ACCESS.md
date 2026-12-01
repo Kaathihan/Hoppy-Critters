@@ -36,7 +36,7 @@
 |---|---|---|---|
 | `HOPPY_BASE_URL` | `scripts/deploy_assets.py` target Worker URL (`https://<your-worker>.workers.dev`). | `~/.hoppy-critters.env` (untracked, outside repo). | `python3 -c "import os; print('set' if os.getenv('HOPPY_BASE_URL') else 'unset')"` |
 | `GEMINI_API_KEY` | Local voice upgrade scripts (`scripts/upgrade_voices_ai.py`) calling `generativelanguage.googleapis.com`. | `~/.hoppy-critters.env` or shell environment. | `python3 -c "import os; print('set' if os.getenv('GEMINI_API_KEY') else 'unset')"` |
-| `ADMIN_TOKEN` | `scripts/deploy_assets.py` (`HOPPY_ADMIN_TOKEN`) & `/admin` / `/api/admin/logs` Worker endpoints. | Cloudflare Worker secret binding (`ADMIN_TOKEN`) + `~/.hoppy-critters.env`. | `curl -s -o /dev/null -w "%{http_code}\n" "$HOPPY_BASE_URL/admin"` (expects `401` or `403` without token) |
+| `ADMIN_TOKEN` | `scripts/deploy_assets.py` (`HOPPY_ADMIN_TOKEN`) & `/admin` / `/api/admin/logs` Worker endpoints. | Cloudflare Worker secret binding (`ADMIN_TOKEN`) + `~/.hoppy-critters.env`. | `curl -s -o /dev/null -w "%{http_code}\n" "$HOPPY_BASE_URL/admin"` (expects `401` without a session; sign in at `/admin/login`) |
 | `FAMILY_CODE` | Cookie gate (`?code=<FAMILY_CODE>` and `/auth/login`) for family access to the live Worker. | Cloudflare Worker secret binding (`FAMILY_CODE`) + `~/.hoppy-critters.env`. | `curl -s -o /dev/null -w "%{http_code}\n" "$HOPPY_BASE_URL/"` (expects `200` login gate without leaking game assets) |
 | `HOPPY_DATA` | Cloudflare KV namespace binding (`hoppy-critters-data`, `<KV_NAMESPACE_ID>`) storing assets + `latest:*` / `log:*` telemetry. | Cloudflare Worker KV binding on `hoppy-critters`. | Inspect keys read-only via `cloudflare_cloudflare` MCP (`execute`). |
 

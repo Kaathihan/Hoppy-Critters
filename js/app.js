@@ -270,6 +270,16 @@
     var dashTotalStars = document.querySelector('[data-testid="dash-total-stars"]');
     var dashAccuracy = document.querySelector('[data-testid="dash-accuracy"]');
     var playerNameInput = document.querySelector('[data-testid="player-name-input"]');
+
+    // Build DOM from data with textContent only. Profile data can come from an
+    // imported JSON backup or from localStorage (shared by every *.github.io
+    // site on this origin), so it must never be parsed as HTML.
+    function textEl(tag, text, className) {
+      var el = document.createElement(tag);
+      if (className) el.className = className;
+      el.textContent = text === undefined || text === null ? '' : String(text);
+      return el;
+    }
     var manualTierSelect = document.querySelector('[data-testid="manual-tier-select"]');
     var modalCozyBtn = document.querySelector('[data-testid="modal-cozy-toggle-btn"]');
     var modalVoiceBtn = document.querySelector('[data-testid="modal-voice-toggle-btn"]');
@@ -506,7 +516,8 @@
             b.type = 'button';
             b.className = 'sticker-badge' + (st.unlocked ? '' : ' is-locked');
             b.setAttribute('data-testid', 'sticker-' + st.id);
-            b.innerHTML = '<span class="sticker-emoji">' + st.icon + '</span><span>' + st.label + '</span>';
+            b.appendChild(textEl('span', st.icon, 'sticker-emoji'));
+            b.appendChild(textEl('span', st.label));
             b.addEventListener('click', function () {
               if (st.unlocked) {
                 if (Audio && typeof Audio.play === 'function') Audio.play('star');
@@ -1006,13 +1017,11 @@
           var sk = summary.skills[i];
           var row = document.createElement('div');
           row.className = 'stat-row-item';
-          row.innerHTML =
-            '<strong>' + sk.label + '</strong>' +
-            '<span>' +
-            (sk.attempts > 0
-              ? sk.correct + '/' + sk.attempts + ' (' + sk.accuracyPct + '%) · avg ' + (sk.avgResponseMs / 1000).toFixed(1) + 's · tap-count ' + sk.tapCountRatePct + '%'
-              : 'No attempts yet') +
-            '</span>';
+          row.appendChild(textEl('strong', sk.label));
+          row.appendChild(textEl('span',
+            sk.attempts > 0
+              ? sk.correct + '/' + sk.attempts + ' (' + sk.accuracyPct + '%) · avg ' + (Number(sk.avgResponseMs) / 1000).toFixed(1) + 's · tap-count ' + sk.tapCountRatePct + '%'
+              : 'No attempts yet'));
           skillSummaryList.appendChild(row);
         }
       }
@@ -1026,7 +1035,8 @@
             var np = summary.needsPractice[j];
             var rRow = document.createElement('div');
             rRow.className = 'stat-row-item';
-            rRow.innerHTML = '<strong>' + np.prompt + '</strong><span>Missed ' + np.misses + '×</span>';
+            rRow.appendChild(textEl('strong', np.prompt));
+            rRow.appendChild(textEl('span', 'Missed ' + np.misses + '×'));
             reviewQueueList.appendChild(rRow);
           }
         }
@@ -1042,9 +1052,8 @@
             var ev = logs[k];
             var lRow = document.createElement('div');
             lRow.className = 'stat-row-item';
-            lRow.innerHTML =
-              '<span>' + (ev.correct ? '✅' : '🔁') + ' [' + ev.game + '] ' + ev.prompt + ' → ' + ev.chosen + '</span>' +
-              '<span>' + (ev.usedTapToCount ? '👆 ' + ev.tapsCounted : '') + '</span>';
+            lRow.appendChild(textEl('span', (ev.correct ? '✅' : '🔁') + ' [' + ev.game + '] ' + ev.prompt + ' → ' + ev.chosen));
+            lRow.appendChild(textEl('span', ev.usedTapToCount ? '👆 ' + ev.tapsCounted : ''));
             sessionLogList.appendChild(lRow);
           }
         }

@@ -233,6 +233,34 @@ def main() -> int:
             raise AssertionError(f"Console/runtime errors detected: {errs}")
         print("PASS: 6. Grown-Up Corner Telemetry export & Level persistence verified (0 console errors)")
 
+        # 7. Security: an imported backup must never execute as HTML (stored XSS)
+        malicious = {
+            "schemaVersion": 2,
+            "playerName": "Sprout",
+            "telemetryLog": [{
+                "ts": 1, "game": "<img src=x onerror=window.__xssFired=1>",
+                "prompt": "<img src=x onerror=window.__xssFired=1>",
+                "chosen": "<svg onload=window.__xssFired=1>", "correct": False,
+            }],
+        }
+        cdp.click_selector('[data-testid="grownup-btn"]')
+        cdp.wait_for_selector('[data-testid="parent-gate-panel"]', visible=True)
+        ans = parse_parent_gate_answer(cdp.get_text('[data-testid="parent-gate-question"]'))
+        cdp.fill_selector('[data-testid="parent-gate-input"]', str(ans))
+        cdp.click_selector('[data-testid="parent-gate-submit"]')
+        cdp.wait_for_selector('[data-testid="grownup-dashboard-panel"]', visible=True)
+        cdp.fill_selector('[data-testid="profile-json-textarea"]', json.dumps(malicious))
+        cdp.click_selector('[data-testid="import-btn"]')
+        time.sleep(0.6)
+        fired = cdp.eval_js("Boolean(window.__xssFired)")
+        injected = cdp.eval_js("document.querySelectorAll('#grownup-modal img, #grownup-modal svg[onload]').length")
+        shown = cdp.eval_js("document.getElementById('grownup-modal').textContent.includes('<img src=x')")
+        if fired or injected:
+            raise AssertionError(f"Imported profile data was rendered as HTML (fired={fired}, injected nodes={injected})")
+        if not shown:
+            raise AssertionError("Imported prompt text should be visible as plain text in the Grown-Up Corner")
+        print("PASS: 7. Imported backup data renders as text, not HTML (stored XSS regression)")
+
     print("ALL V2 CHROME CDP E2E CHECKS PASSED!")
     return 0
 

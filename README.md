@@ -69,7 +69,14 @@ If you want a private URL to share with family (and a `/admin` dashboard to revi
    HOPPY_ADMIN_TOKEN="<ADMIN_TOKEN>" \
    python3 scripts/deploy_assets.py
    ```
-4. Share `https://<your-worker>.workers.dev/?code=<FAMILY_CODE>` with family, and view logs at `/admin?token=<ADMIN_TOKEN>`.
+4. Share `https://<your-worker>.workers.dev/?code=<FAMILY_CODE>` with family, and sign in to the parent dashboard at `/admin/login`.
+5. Optional: set `DISABLE_MAGIC_LINK="true"` to turn off the one-tap `?code=` link and require typing the passcode (the link is convenient, but the code ends up in browser history).
+
+**What protects the hosted version** (see [SECURITY.md](SECURITY.md) for the full model):
+- Signed, expiring `__Host-` session cookies (HttpOnly, Secure, SameSite=Lax): 30 days for family devices, 12 hours for the dashboard.
+- Passcode and admin-token guessing locked out per IP after 10 misses in 15 minutes; telemetry writes capped at 60 per hour per IP.
+- Strict Content Security Policy, HSTS, frame blocking and a locked-down Permissions-Policy on every response.
+- The admin token is never accepted in a URL; the dashboard escapes every value it renders.
 
 ---
 

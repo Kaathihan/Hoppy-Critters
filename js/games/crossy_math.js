@@ -1125,12 +1125,12 @@
         }
         if (adaptResult.promoted) {
           spawnPopup(doorCol, z.startRow + 0.6, '🌟 POWER UP!', '#63E6BE');
-          speakClip('awesome');
+          speakClip('milestone_up');
         } else if (unlockedAcc) {
           spawnPopup(doorCol, z.startRow + 0.6, unlockedAcc.emoji + ' NEW STYLE!', '#FF8FAB');
-          speakClip('awesome');
+          speakClip('new_hat');
         } else {
-          var celClips = ['celebrate_1', 'yay_coins', 'awesome'];
+          var celClips = ['celebrate_1', 'celebrate_2', 'celebrate_3', 'yay_coins', 'awesome'];
           speakClip(celClips[(sessionCorrect + streak) % celClips.length]);
         }
 

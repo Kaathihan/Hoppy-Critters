@@ -142,6 +142,13 @@ Use the Cloudflare MCP (`cloudflare_cloudflare` plugin) or Wrangler/API targetin
 
 ---
 
+## Update 2026-12-01 (evening): Admin Analytics, Notes, Weekly Rollups & Print View
+- Added `GET/POST /api/admin/notes` (KV `note:*`), **Weekly Rollups** (`weeklyRollups` from `log:*`), **Skill-Level Struggle Analytics** (`Focus areas` banner + missed facts), and **Printable Progress Summary** (`GET /admin/print` + `@media print` CSS, 0 inline scripts / CSP-compliant) in `cloudflare/worker.js`.
+- Added `wrangler.example.jsonc` template (zero real IDs).
+- **Not yet deployed**: ask user before deploying updated `cloudflare/worker.js` to Cloudflare Workers.
+
+---
+
 ## Update 2026-12-01: security hardening (Worker v2)
 - **Auth:** session cookies are now `__Host-hoppy_auth` / `__Host-hoppy_admin` holding `v1.<expiry>.<HMAC>` tokens (signed with `FAMILY_CODE` / `ADMIN_TOKEN`; rotating a secret logs everyone out). Family sessions last 30 days, admin 12 hours. **Old cookies stop working after redeploy: family members enter the passcode once.**
 - **Admin login moved** from `/admin?token=` (removed: leaked into history/logs) to a POST form at `/admin/login`. `Authorization: Bearer` still works for `scripts/deploy_assets.py`.

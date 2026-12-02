@@ -8,8 +8,6 @@ A small, offline-friendly browser arcade built for young pre-readers, combining 
 
 ![Hoppy Critters gameplay: a voxel bunny crossing roads and a river toward numbered Magic Gate doors](docs/gameplay.jpg)
 
----
-
 ## Why I Built This
 
 My niece loves playing Crossy Road on a tablet, and I wanted to make something similar that could quietly help her practice early counting, addition, and subtraction.
@@ -23,24 +21,18 @@ That changed how the whole project was built. Every screen in **Hoppy Critters!*
 - **No "school" labels on kid screens**: No grades, timers, or harsh red X buzzers, just gentle nudges and another try.
 - **Motivation that actually works for kids**: Solving a gate earns coins to hatch **12 collectible critters** and unlock **4 worlds** (`Sunny Meadow`, `Candy Creek`, `Snow Village`, and `Rainbow Space`).
 
----
-
 ## How It Helps
 
 - **Stealth adaptive pacing**: Starts at simple 1-3 visual counting (`Level 0`) and quietly adjusts up or down (`Levels 0-8`) based on recent accuracy and streaks, without ever announcing a "math test."
 - **Works anywhere, zero ads or accounts**: Runs directly from `index.html` on a laptop or tablet with no build step, no tracking, and no internet required.
 - **Optional private family hosting**: If you want to share it with family on phones or iPads and see which number facts need extra practice, you can self-host it privately on Cloudflare Workers behind a family passcode.
 
----
-
 ## What's Inside
 
 - **Hoppy Critters!** (Crossy-style 3D isometric voxel lanes with roads, trains, river logs, and a **Magic Gate** every few rows)
 - **Bubble Pop!** (floating number bubbles over a pond with visual counting helpers)
 - **Rocket Blast!** (visual shape and number-pattern puzzles to launch a rocket)
-- **Grown-Up Corner (`⚙️`)** (hidden behind a quick multiplication check so kids don't wander in; lets parents/family adjust the starting level, toggle Cozy Mode, or export a play summary)
-
----
+- **Grown-Up Corner (gear icon)** (hidden behind a quick multiplication check so kids don't wander in; lets parents/family adjust the starting level, toggle Cozy Mode, or export a play summary)
 
 ## Quick Start (Local / Offline)
 
@@ -50,10 +42,8 @@ No Node, npm, or build tools needed, just plain HTML, CSS, and JavaScript:
 2. Open `index.html` in Safari or Chrome (or double-click `Play Games.command` on macOS to start a local `python3` server).
 
 ### Controls
-- **Touch / Mouse**: Swipe or tap the on-screen D-pad to hop, tap items to count aloud (`1, 2, 3...`), tap a door to answer, or tap `🔊` to replay the story.
+- **Touch / Mouse**: Swipe or tap the on-screen D-pad to hop, tap items to count aloud (`1, 2, 3...`), tap a door to answer, or tap the speaker button to replay the story.
 - **Keyboard**: `Arrow Keys` / `WASD` / `Space` to hop, `1` `2` `3` to choose a door, `R` to replay voice, `Esc` to return to the hub.
-
----
 
 ## Self-Hosting Privately on Cloudflare Workers (Optional)
 
@@ -78,8 +68,6 @@ If you want a private URL to share with family (and a `/admin` dashboard to revi
 - Strict Content Security Policy, HSTS, frame blocking and a locked-down Permissions-Policy on every response.
 - The admin token is never accepted in a URL; the dashboard escapes every value it renders.
 
----
-
 ## Voice Clips (Included + Optional AI Regeneration)
 
 - Ships with 54 pre-baked `.m4a` voice clips in `audio/voice/` (with automatic browser `speechSynthesis` fallback for higher-level dynamic prompts).
@@ -87,8 +75,6 @@ If you want a private URL to share with family (and a `/admin` dashboard to revi
   ```zsh
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/upgrade_voices_ai.py --provider gemini --pace 21
   ```
-
----
 
 ## Running Tests
 
@@ -102,7 +88,9 @@ CHROME_BIN="$(which google-chrome || which chromium)" \
 
 On macOS you can still use JavaScriptCore directly: `jsc tests/unit/test_v2.js` (the E2E suite finds Chrome in `/Applications` by default). Both suites run on every push via GitHub Actions.
 
----
+## Security
+
+Threat model, controls, known limits, and private vulnerability reporting: [SECURITY.md](SECURITY.md).
 
 ## License
 

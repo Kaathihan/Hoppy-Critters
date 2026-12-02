@@ -311,7 +311,7 @@
 
       for (var i = 0; i < count; i++) {
         var kind = VEHICLE_KINDS[Math.floor(rng() * VEHICLE_KINDS.length)];
-        var width = kind === 'truck' || kind === 'bus' ? 1.72 : (kind === 'bike' ? 0.95 : 1.32);
+        var width = kind === 'bus' ? 1.82 : (kind === 'truck' ? 1.72 : (kind === 'bike' ? 0.72 : 1.32));
         var xPos = isFirstRoad
           ? (i === 0 ? 0.2 : 5.4)
           : (-2.5 + ((startPhase + i * spacing) % span));
@@ -754,11 +754,13 @@
         }
 
         if (player.hopTimer === 0) {
+          var wasBouncing = player.isBouncing;
           player.visualRow = player.row;
           player.visualCol = player.colFloat;
           player.squashX = 1.18;
           player.squashY = 0.84;
           player.isBouncing = false;
+          player.hopDuration = HOP_DURATION;
 
           var landedLane = lanes[player.row];
           if (landedLane) {
@@ -785,7 +787,9 @@
 
           checkCoinPickup();
           updateActiveZoneForPlayerRow();
-          emit('hop_landed', { row: player.row, col: player.col, distance: distance });
+          if (!wasBouncing) {
+            emit('hop_landed', { row: player.row, col: player.col, distance: distance });
+          }
 
           if (player.queuedMove && phase === 'playing') {
             var qm = player.queuedMove;
@@ -849,20 +853,25 @@
         }
       }
 
-      // Ride log smoothly while standing on river
-      if (player.hopTimer === 0 && phase === 'playing') {
+      // Ride log smoothly while standing (or bouncing) on river
+      if ((player.hopTimer === 0 || player.isBouncing) && phase === 'playing') {
         var pLane = lanes[player.row];
         if (pLane && pLane.type === 'river') {
           var riding = findLogUnderPlayer(pLane, player.colFloat);
           if (riding) {
             player.ridingLog = true;
             if (!riding.stationary) {
-              player.colFloat += riding.dir * riding.speed * dt;
-              player.colFloat = Math.max(-0.2, Math.min(COLS - 0.8, player.colFloat));
+              var drift = riding.dir * riding.speed * dt;
+              player.colFloat = Math.max(-0.2, Math.min(COLS - 0.8, player.colFloat + drift));
               player.col = Math.max(0, Math.min(COLS - 1, Math.round(player.colFloat)));
-              player.visualCol = player.colFloat;
+              if (player.isBouncing) {
+                player.startCol += drift;
+                player.targetCol += drift;
+              } else {
+                player.visualCol = player.colFloat;
+              }
             }
-          } else {
+          } else if (player.hopTimer === 0) {
             player.ridingLog = false;
             handleHazard('water');
           }
@@ -1037,7 +1046,8 @@
       player.colFloat = nextCol;
       player.targetRow = nextRow;
       player.targetCol = nextCol;
-      player.hopTimer = player.hopDuration;
+      player.hopDuration = HOP_DURATION;
+      player.hopTimer = HOP_DURATION;
       player.isBouncing = false;
       player.facing = dx !== 0 ? (dx > 0 ? 1 : -1) : player.facing;
       playSfx('hop');
@@ -1143,6 +1153,7 @@
           player.colFloat = doorCol;
           player.targetRow = z.startRow + 1;
           player.targetCol = doorCol;
+          player.hopDuration = HOP_DURATION * 1.4;
           player.hopTimer = HOP_DURATION * 1.4;
           player.isBouncing = false;
           player.lastSafeRow = z.startRow + 1;
@@ -1361,7 +1372,7 @@
           for (var lgi = 0; lgi < lane.logs.length; lgi++) {
             var logObj = lane.logs[lgi];
             drawList.push({
-              x: logObj.x,
+              x: logObj.x - 10,
               fn: (function (lg, rowNum) {
                 return function () {
                   v3.drawVoxelLog(ctx, cam, lg.x, rowNum, lg.width, Math.sin(lg.bobPhase) * 0.03);

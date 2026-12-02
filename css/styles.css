@@ -1166,3 +1166,44 @@ textarea:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (max-width: 540px) {
+  .buddy-card,
+  .prize-machine-card,
+  .game-tile-btn,
+  .modal-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .games-grid-v2 {
+    grid-template-columns: 1fr;
+  }
+  .parent-gate-row {
+    flex-wrap: wrap;
+  }
+  [data-testid="parent-gate-submit"] {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .dash-controls-row select,
+  [data-testid="manual-tier-select"] {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .ssa-hud-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .crossy-gate-overlay {
+    max-height: 92%;
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .ssa-tap-item {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+}

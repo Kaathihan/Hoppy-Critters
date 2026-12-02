@@ -309,44 +309,43 @@
     if (k === 'truck' || k === 'bus') {
       var len = k === 'bus' ? 1.82 : 1.72;
       drawShadowQuad(ctx, cam, wx, wy, len * 0.48, 0.36, 0.26);
-      // Wheels
-      drawVoxelBox(ctx, cam, wx - len * 0.34, wy - 0.33, 0, 0.22, 0.66, 0.16, '#2B2D42', { highlightTop: false });
-      drawVoxelBox(ctx, cam, wx + len * 0.14, wy - 0.33, 0, 0.22, 0.66, 0.16, '#2B2D42', { highlightTop: false });
       if (k === 'bus') {
-        drawVoxelBox(ctx, cam, wx - len * 0.46, wy - 0.31, 0.10, len * 0.92, 0.62, 0.52, '#FFD43B');
-        drawVoxelBox(ctx, cam, wx - len * 0.40, wy - 0.32, 0.36, len * 0.78, 0.64, 0.16, '#A5D8FF');
+        drawVoxelBox(ctx, cam, wx - len * 0.46, wy - 0.31, 0.12, len * 0.92, 0.62, 0.52, '#FFD43B');
+        drawVoxelBox(ctx, cam, wx - len * 0.40, wy - 0.32, 0.38, len * 0.78, 0.64, 0.16, '#A5D8FF');
+      } else if (d > 0) {
+        drawVoxelBox(ctx, cam, wx - len * 0.46, wy - 0.31, 0.12, len * 0.50, 0.62, 0.44, '#FFFDF7');
+        drawVoxelBox(ctx, cam, wx + len * 0.06, wy - 0.30, 0.12, len * 0.40, 0.60, 0.48, bodyColor);
+        drawVoxelBox(ctx, cam, wx + len * 0.12, wy - 0.31, 0.34, len * 0.28, 0.62, 0.16, '#D0EBFF');
       } else {
-        // Cargo bed + cab
-        var cabX = d > 0 ? wx + len * 0.06 : wx - len * 0.46;
-        var bedX = d > 0 ? wx - len * 0.46 : wx - len * 0.04;
-        drawVoxelBox(ctx, cam, bedX, wy - 0.31, 0.12, len * 0.50, 0.62, 0.44, '#FFFDF7');
-        drawVoxelBox(ctx, cam, cabX, wy - 0.30, 0.12, len * 0.40, 0.60, 0.48, bodyColor);
-        drawVoxelBox(ctx, cam, cabX + 0.06, wy - 0.31, 0.34, len * 0.28, 0.62, 0.16, '#D0EBFF');
+        drawVoxelBox(ctx, cam, wx - len * 0.46, wy - 0.30, 0.12, len * 0.40, 0.60, 0.48, bodyColor);
+        drawVoxelBox(ctx, cam, wx - len * 0.40, wy - 0.31, 0.34, len * 0.28, 0.62, 0.16, '#D0EBFF');
+        drawVoxelBox(ctx, cam, wx - len * 0.04, wy - 0.31, 0.12, len * 0.50, 0.62, 0.44, '#FFFDF7');
       }
+      // Front/outer wheels drawn after chassis so they aren't clipped
+      drawVoxelBox(ctx, cam, wx - len * 0.34, wy - 0.33, 0, 0.22, 0.10, 0.16, '#2B2D42', { highlightTop: false });
+      drawVoxelBox(ctx, cam, wx + len * 0.14, wy - 0.33, 0, 0.22, 0.10, 0.16, '#2B2D42', { highlightTop: false });
     } else if (k === 'bike') {
-      drawShadowQuad(ctx, cam, wx, wy, 0.44, 0.24, 0.22);
-      drawVoxelBox(ctx, cam, wx - 0.32, wy - 0.12, 0, 0.20, 0.24, 0.18, '#2B2D42');
-      drawVoxelBox(ctx, cam, wx + 0.12, wy - 0.12, 0, 0.20, 0.24, 0.18, '#2B2D42');
+      drawShadowQuad(ctx, cam, wx, wy, 0.36, 0.22, 0.20);
       drawVoxelBox(ctx, cam, wx - 0.24, wy - 0.14, 0.14, 0.48, 0.28, 0.20, bodyColor);
       drawVoxelBox(ctx, cam, wx - 0.08, wy - 0.12, 0.34, 0.20, 0.24, 0.22, '#FFD43B');
+      drawVoxelBox(ctx, cam, wx - 0.32, wy - 0.12, 0, 0.20, 0.24, 0.18, '#2B2D42');
+      drawVoxelBox(ctx, cam, wx + 0.12, wy - 0.12, 0, 0.20, 0.24, 0.18, '#2B2D42');
     } else {
       // Cute 3D car / taxi
       var cLen = 1.32;
       drawShadowQuad(ctx, cam, wx, wy, cLen * 0.46, 0.34, 0.25);
-      drawVoxelBox(ctx, cam, wx - cLen * 0.32, wy - 0.31, 0, 0.22, 0.62, 0.14, '#2B2D42', { highlightTop: false });
-      drawVoxelBox(ctx, cam, wx + cLen * 0.12, wy - 0.31, 0, 0.22, 0.62, 0.14, '#2B2D42', { highlightTop: false });
-      // Chassis
       drawVoxelBox(ctx, cam, wx - cLen * 0.46, wy - 0.29, 0.10, cLen * 0.92, 0.58, 0.24, bodyColor);
-      // Roof cabin
       drawVoxelBox(ctx, cam, wx - cLen * 0.24, wy - 0.25, 0.34, cLen * 0.48, 0.50, 0.22, '#FFFDF7');
-      // Windows strip
       drawVoxelBox(ctx, cam, wx - cLen * 0.21, wy - 0.26, 0.36, cLen * 0.42, 0.52, 0.13, '#A5D8FF');
+      drawVoxelBox(ctx, cam, wx - cLen * 0.32, wy - 0.31, 0, 0.22, 0.10, 0.14, '#2B2D42', { highlightTop: false });
+      drawVoxelBox(ctx, cam, wx + cLen * 0.12, wy - 0.31, 0, 0.22, 0.10, 0.14, '#2B2D42', { highlightTop: false });
     }
 
-    if (braking) {
-      var tailX = d > 0 ? wx - 0.46 : wx + 0.38;
-      drawVoxelBox(ctx, cam, tailX, wy - 0.24, 0.18, 0.08, 0.14, 0.12, '#FF3B30');
-      drawVoxelBox(ctx, cam, tailX, wy + 0.10, 0.18, 0.08, 0.14, 0.12, '#FF3B30');
+    if (braking && d < 0) {
+      var halfSpan = k === 'bus' ? 0.84 : (k === 'truck' ? 0.79 : (k === 'bike' ? 0.24 : 0.60));
+      var tailX = wx + halfSpan;
+      drawVoxelBox(ctx, cam, tailX, wy - 0.24, 0.18, 0.06, 0.14, 0.12, '#FF3B30');
+      drawVoxelBox(ctx, cam, tailX, wy + 0.10, 0.18, 0.06, 0.14, 0.12, '#FF3B30');
     }
   }
 
@@ -386,17 +385,17 @@
     var gx = wx + shakeX;
     drawShadowQuad(ctx, cam, gx, wy, 0.52, 0.28, 0.22);
 
-    // Left & right pillars
+    // Left pillar -> Door slab -> Right pillar (strict +x painter's order)
     drawVoxelBox(ctx, cam, gx - 0.44, wy - 0.16, 0, 0.18, 0.32, 0.96, pillarColor);
-    drawVoxelBox(ctx, cam, gx + 0.26, wy - 0.16, 0, 0.18, 0.32, 0.96, pillarColor);
 
-    // Door slab inside (lifts / shrinks upward when openAnim > 0)
     var doorZ = openAnim * 0.75;
     var doorH = Math.max(0.06, 0.84 * (1 - openAnim));
     if (openAnim < 0.92) {
       var doorColor = dimmed ? '#DEE2E6' : st.accentColor || '#63E6BE';
       drawVoxelBox(ctx, cam, gx - 0.26, wy - 0.11, doorZ, 0.52, 0.22, doorH, doorColor);
     }
+
+    drawVoxelBox(ctx, cam, gx + 0.26, wy - 0.16, 0, 0.18, 0.32, 0.96, pillarColor);
 
     // Rainbow / Gold top sign block
     drawVoxelBox(ctx, cam, gx - 0.48, wy - 0.18, 0.96, 0.96, 0.36, 0.32, archColor);
@@ -459,6 +458,17 @@
     drawVoxelBox(ctx, cam, wx - 0.16 * sx, wy - 0.12, z, 0.11, 0.14, 0.09, st.accent);
     drawVoxelBox(ctx, cam, wx + 0.05 * sx, wy - 0.12, z, 0.11, 0.14, 0.09, st.accent);
 
+    // Back-side wings/spines/mane drawn BEFORE body & head for proper painter's order
+    if (critterId === 'ducky') {
+      drawVoxelBox(ctx, cam, wx - bw * 0.62, wy - 0.12, z + 0.18, 0.12, 0.22, 0.16, st.detail);
+    } else if (critterId === 'penguin') {
+      drawVoxelBox(ctx, cam, wx - bw * 0.60, wy - 0.10, z + 0.14, 0.10, 0.20, 0.22, st.detail);
+    } else if (critterId === 'dino' || critterId === 'dragon') {
+      drawVoxelBox(ctx, cam, wx - 0.06, wy + 0.18, z + 0.08 + bh * 0.88 + 0.24, 0.12, 0.12, 0.12, st.accent);
+    } else if (critterId === 'unicorn') {
+      drawVoxelBox(ctx, cam, wx - 0.08, wy + 0.10, z + 0.08 + bh * 0.88 + 0.12, 0.16, 0.16, 0.24, st.accent);
+    }
+
     // Body block
     drawVoxelBox(ctx, cam, wx - bw * 0.5, wy - bd * 0.5, z + 0.08, bw, bd, bh, st.main);
     // Cute tummy patch on front
@@ -477,9 +487,7 @@
       drawVoxelBox(ctx, cam, wx + 0.06, wy - 0.05, headZ + hh, 0.10, 0.10, 0.28 * sy, st.main);
       drawVoxelBox(ctx, cam, wx - 0.07, wy - hd * 0.54, headZ + 0.10, 0.14, 0.06, 0.09, st.detail);
     } else if (critterId === 'ducky') {
-      // Orange beak + wing flaps
       drawVoxelBox(ctx, cam, wx - 0.12, wy - hd * 0.64, headZ + 0.08, 0.24, 0.16, 0.10, st.accent);
-      drawVoxelBox(ctx, cam, wx - bw * 0.62, wy - 0.12, z + 0.18, 0.12, 0.22, 0.16, st.detail);
       drawVoxelBox(ctx, cam, wx + bw * 0.50, wy - 0.12, z + 0.18, 0.12, 0.22, 0.16, st.detail);
     } else if (critterId === 'kitty' || critterId === 'foxy' || critterId === 'puppy') {
       var earColor = critterId === 'puppy' ? st.accent : st.main;
@@ -489,7 +497,6 @@
       drawVoxelBox(ctx, cam, wx - 0.06, wy - hd * 0.64, headZ + 0.12, 0.12, 0.06, 0.07, st.detail);
     } else if (critterId === 'dino' || critterId === 'dragon') {
       drawVoxelBox(ctx, cam, wx - 0.06, wy + 0.04, headZ + hh, 0.12, 0.12, 0.14, st.accent);
-      drawVoxelBox(ctx, cam, wx - 0.06, wy + 0.18, headZ + hh - 0.12, 0.12, 0.12, 0.12, st.accent);
       drawVoxelBox(ctx, cam, wx - 0.15, wy - hd * 0.62, headZ + 0.05, 0.30, 0.14, 0.14, st.main);
     } else if (critterId === 'panda') {
       drawVoxelBox(ctx, cam, wx - 0.22, wy - 0.04, headZ + hh, 0.13, 0.10, 0.13, st.accent);
@@ -498,7 +505,6 @@
       drawVoxelBox(ctx, cam, wx + 0.08, wy - hd * 0.54, headZ + 0.14, 0.14, 0.05, 0.12, st.accent);
     } else if (critterId === 'penguin') {
       drawVoxelBox(ctx, cam, wx - 0.11, wy - hd * 0.62, headZ + 0.08, 0.22, 0.14, 0.09, st.accent);
-      drawVoxelBox(ctx, cam, wx - bw * 0.60, wy - 0.10, z + 0.14, 0.10, 0.20, 0.22, st.detail);
       drawVoxelBox(ctx, cam, wx + bw * 0.50, wy - 0.10, z + 0.14, 0.10, 0.20, 0.22, st.detail);
     } else if (critterId === 'froggy') {
       drawVoxelBox(ctx, cam, wx - 0.19, wy - 0.08, headZ + hh, 0.13, 0.12, 0.11, st.main);
@@ -513,7 +519,6 @@
       drawVoxelBox(ctx, cam, wx - 0.05, wy - 0.05, headZ + hh, 0.10, 0.10, 0.26, st.detail);
       drawVoxelBox(ctx, cam, wx - 0.18, wy - 0.02, headZ + hh, 0.09, 0.09, 0.13, st.main);
       drawVoxelBox(ctx, cam, wx + 0.09, wy - 0.02, headZ + hh, 0.09, 0.09, 0.13, st.main);
-      drawVoxelBox(ctx, cam, wx - 0.08, wy + 0.10, headZ + 0.12, 0.16, 0.16, 0.24, st.accent);
     }
 
     // Crisp cute voxel eyes on front face of head

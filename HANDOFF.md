@@ -157,4 +157,12 @@ Use the Cloudflare MCP (`cloudflare_cloudflare` plugin) or Wrangler/API targetin
 - **Fixed stored XSS** in the `/admin` dashboard (unescaped numeric telemetry fields) and asset uploads now ignore the client `Content-Type`.
 - New optional var `DISABLE_MAGIC_LINK="true"` turns off `/?code=`.
 - Tests: `cd tests/worker && npm ci && npm test` (12 security tests on workerd via Miniflare; run in CI).
-- **Not yet deployed**: redeploy `cloudflare/worker.js` to the live Worker to pick this up.
+- **Deployed (2026-12-01)**: Worker v2 (`cloudflare/worker.js`) deployed to Cloudflare Workers.
+
+---
+
+## Update 2026-12-01 (late): Collision, 3D Painter's-Order & Mobile Layout Fixes
+- **`js/games/crossy_math.js`**: Tightened `bus` (`1.82`) & `bike` (`0.72`) collision bounds, fixed Magic Gate hop-duration backward-slide/sink (`player.hopDuration = HOP_DURATION * 1.4`), kept river-log drift during bounce-back (`if (!wasBouncing)` gate on `hop_landed`), and sorted river logs before same-row coins.
+- **`js/core/voxel3d.js`**: Fixed painter's-order z-fighting on `drawVoxelVehicle` (chassis before front wheels, left-facing truck `cabX` before `bedX`, `halfSpan` taillight positioning), `drawVoxelDoorGate` (strict `+x` pillar → door → pillar order), and `drawVoxelCritter` (back-side wings, spines, and unicorn mane drawn before body/head).
+- **`css/styles.css`**: Added `@media (max-width: 540px)` rules fixing mobile (`390x844`) hub card overflow, `.games-grid-v2` single-column stack, Grown-Up gate/select clipping, HUD heart wrapping, and Magic Gate overlay scrolling.
+- **Verified**: `jsc tests/unit/test_v2.js` (9/9 suites), `PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/run_e2e_v2.py` (7/7 CDP E2E checks, 0 console errors), and mobile `390x844` layout (`scrollWidth === 390` across Hub, Grown-Up modal, and Crossy HUD).

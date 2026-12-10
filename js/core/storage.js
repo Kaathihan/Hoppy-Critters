@@ -18,7 +18,19 @@
     { id: 'puppy', name: 'Cocoa Puppy', starsRequired: 75, prizeOnly: true },
     { id: 'owl', name: 'Starry Owl', starsRequired: 85, prizeOnly: true },
     { id: 'unicorn', name: 'Rainbow Unicorn', starsRequired: 100, prizeOnly: true },
-    { id: 'dragon', name: 'Spark Dragon', starsRequired: 120, prizeOnly: true }
+    { id: 'dragon', name: 'Spark Dragon', starsRequired: 120, prizeOnly: true },
+    { id: 'axolotl', name: 'Coral Axolotl', starsRequired: 140, prizeOnly: true },
+    { id: 'capybara', name: 'Chill Capybara', starsRequired: 160, prizeOnly: true },
+    { id: 'koala', name: 'Cuddle Koala', starsRequired: 180, prizeOnly: true },
+    { id: 'otter', name: 'Splash Otter', starsRequired: 200, prizeOnly: true },
+    { id: 'hedgehog', name: 'Prickly Hedgie', starsRequired: 220, prizeOnly: true },
+    { id: 'flamingo', name: 'Pinky Flamingo', starsRequired: 240, prizeOnly: true },
+    { id: 'bee', name: 'Buzzy Bee', starsRequired: 260, prizeOnly: true },
+    { id: 'butterfly', name: 'Flutter Bug', starsRequired: 280, prizeOnly: true },
+    { id: 'narwhal', name: 'Sparkle Narwhal', starsRequired: 300, prizeOnly: true },
+    { id: 'redpanda', name: 'Berry Red Panda', starsRequired: 320, prizeOnly: true },
+    { id: 'tiger', name: 'Stripy Tiger', starsRequired: 340, prizeOnly: true },
+    { id: 'phoenix', name: 'Sunfire Phoenix', starsRequired: 360, prizeOnly: true }
   ];
 
   var CRITTER_UNLOCKS = {};
@@ -34,7 +46,9 @@
     { id: 'meadow', name: 'Sunny Meadow', icon: '🌳', crittersRequired: 0 },
     { id: 'candy', name: 'Candy Creek', icon: '🍭', crittersRequired: 2 },
     { id: 'snow', name: 'Snow Village', icon: '❄️', crittersRequired: 4 },
-    { id: 'space', name: 'Rainbow Space', icon: '🌌', crittersRequired: 6 }
+    { id: 'space', name: 'Rainbow Space', icon: '🌌', crittersRequired: 6 },
+    { id: 'ocean', name: 'Coral Reef', icon: '🐠', crittersRequired: 10 },
+    { id: 'sunset', name: 'Dino Canyon', icon: '🌋', crittersRequired: 14 }
   ];
 
   var VALID_WORLD_IDS = WORLD_CATALOG.map(function (w) {
@@ -47,11 +61,30 @@
     { id: 'wizard', name: 'Magic Hat', emoji: '🧙' },
     { id: 'sunglasses', name: 'Cool Shades', emoji: '😎' },
     { id: 'party', name: 'Party Hat', emoji: '🎉' },
-    { id: 'bowtie', name: 'Cute Bow', emoji: '🎀' }
+    { id: 'bowtie', name: 'Cute Bow', emoji: '🎀' },
+    { id: 'flower', name: 'Flower Crown', emoji: '🌸' },
+    { id: 'halo', name: 'Star Halo', emoji: '😇' },
+    { id: 'pirate', name: 'Pirate Hat', emoji: '🏴‍☠️' },
+    { id: 'headphones', name: 'Music Beats', emoji: '🎧' },
+    { id: 'astro', name: 'Space Helmet', emoji: '🪐' },
+    { id: 'rainbow', name: 'Rainbow Crest', emoji: '🌈' }
   ];
 
   var VALID_ACCESSORY_IDS = ACCESSORY_CATALOG.map(function (a) {
     return a.id;
+  });
+
+  var TRAIL_CATALOG = [
+    { id: 'none', name: 'Classic Hop', emoji: '💨', colors: ['#FFFFFF'] },
+    { id: 'sparkles', name: 'Star Dust', emoji: '✨', colors: ['#FFD43B', '#FFF3BF'] },
+    { id: 'hearts', name: 'Heart Pop', emoji: '💖', colors: ['#FF6B9D', '#FFC9DE'] },
+    { id: 'bubbles', name: 'Bubble Trail', emoji: '🫧', colors: ['#74C0FC', '#D0EBFF'] },
+    { id: 'rainbow', name: 'Rainbow Puff', emoji: '🌈', colors: ['#FF6B6B', '#FFD43B', '#51CF66', '#4DABF7', '#CC5DE8'] },
+    { id: 'fireflies', name: 'Firefly Glow', emoji: '🌟', colors: ['#A9E34B', '#FFE066'] }
+  ];
+
+  var VALID_TRAIL_IDS = TRAIL_CATALOG.map(function (t) {
+    return t.id;
   });
 
   var RECOGNIZED_PROFILE_KEYS = [
@@ -72,6 +105,8 @@
     'unlockedCritters',
     'selectedAccessory',
     'unlockedAccessories',
+    'selectedTrail',
+    'unlockedTrails',
     'selectedWorld',
     'cozyMode',
     'soundEnabled',
@@ -304,6 +339,8 @@
       unlockedCritters: ['bunny'],
       selectedAccessory: 'none',
       unlockedAccessories: ['none'],
+      selectedTrail: 'none',
+      unlockedTrails: ['none'],
       selectedWorld: 'meadow',
       cozyMode: false,
       soundEnabled: true,
@@ -363,6 +400,20 @@
         ? src.selectedAccessory
         : 'none';
 
+    var rawTrail = Array.isArray(src.unlockedTrails) ? src.unlockedTrails : ['none'];
+    var trailSet = { none: true };
+    for (var ti = 0; ti < rawTrail.length; ti++) {
+      if (VALID_TRAIL_IDS.indexOf(rawTrail[ti]) !== -1) trailSet[rawTrail[ti]] = true;
+    }
+    var unlockedTrails = [];
+    for (var tj = 0; tj < VALID_TRAIL_IDS.length; tj++) {
+      if (trailSet[VALID_TRAIL_IDS[tj]]) unlockedTrails.push(VALID_TRAIL_IDS[tj]);
+    }
+    var selectedTrail =
+      typeof src.selectedTrail === 'string' && trailSet[src.selectedTrail]
+        ? src.selectedTrail
+        : 'none';
+
     var unlockedWorlds = getUnlockedWorldsForCritters(unlockedList);
     var selectedWorld =
       isValidWorldId(src.selectedWorld) && unlockedWorlds.indexOf(src.selectedWorld) !== -1
@@ -398,6 +449,8 @@
       unlockedCritters: unlockedList,
       selectedAccessory: selectedAccessory,
       unlockedAccessories: unlockedAccessories,
+      selectedTrail: selectedTrail,
+      unlockedTrails: unlockedTrails,
       selectedWorld: selectedWorld,
       cozyMode: Boolean(src.cozyMode),
       soundEnabled: src.soundEnabled === undefined ? true : Boolean(src.soundEnabled),
@@ -559,7 +612,10 @@
 
   function getNextPrizeCost(profile) {
     var hatches = profile ? nonNegInt(profile.prizeCount, 0) : 0;
-    return hatches < 3 ? 15 : 25;
+    if (hatches < 3) return 15;
+    if (hatches < 8) return 25;
+    if (hatches < 16) return 35;
+    return 45;
   }
 
   function hatchPrizeCritter(profile, rngFn) {
@@ -716,6 +772,20 @@
     return { unlocked: false, accessory: null };
   }
 
+  function unlockNextTrail(profile) {
+    if (!profile || typeof profile !== 'object') return { unlocked: false, trail: null };
+    if (!Array.isArray(profile.unlockedTrails)) profile.unlockedTrails = ['none'];
+    for (var i = 1; i < TRAIL_CATALOG.length; i++) {
+      var tr = TRAIL_CATALOG[i];
+      if (profile.unlockedTrails.indexOf(tr.id) === -1) {
+        profile.unlockedTrails.push(tr.id);
+        profile.selectedTrail = tr.id;
+        return { unlocked: true, trail: tr };
+      }
+    }
+    return { unlocked: false, trail: null };
+  }
+
   EduGames.Storage = {
     STORAGE_KEY: STORAGE_KEY,
     CRITTER_UNLOCKS: CRITTER_UNLOCKS,
@@ -723,6 +793,8 @@
     VALID_CRITTER_IDS: VALID_CRITTER_IDS,
     ACCESSORY_CATALOG: ACCESSORY_CATALOG,
     VALID_ACCESSORY_IDS: VALID_ACCESSORY_IDS,
+    TRAIL_CATALOG: TRAIL_CATALOG,
+    VALID_TRAIL_IDS: VALID_TRAIL_IDS,
     WORLD_CATALOG: WORLD_CATALOG,
     VALID_WORLD_IDS: VALID_WORLD_IDS,
     createDefaultProfile: createDefaultProfile,
@@ -739,6 +811,7 @@
     getNextPrizeCost: getNextPrizeCost,
     hatchPrizeCritter: hatchPrizeCritter,
     unlockNextAccessory: unlockNextAccessory,
+    unlockNextTrail: unlockNextTrail,
     isMemoryFallback: isMemoryFallback,
     _setStorageBackend: _setStorageBackend
   };

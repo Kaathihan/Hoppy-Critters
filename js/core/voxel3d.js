@@ -115,6 +115,56 @@
       treeLeaves2: '#FFD43B',
       treeTrunk: '#B197FC',
       lilyPad: '#FFD43B'
+    },
+    ocean: {
+      id: 'ocean',
+      name: 'Coral Reef',
+      skyTop: '#22B8CF',
+      skyBottom: '#E3FAFC',
+      grassA: '#FFE8A3',
+      grassB: '#FFD875',
+      grassSide: '#F5B942',
+      grassRight: '#D99B26',
+      roadTop: '#4DABF7',
+      roadStripe: '#FFE066',
+      roadSide: '#339AF0',
+      roadRight: '#228BE6',
+      railTop: '#FF8787',
+      railTie: '#FFE8CC',
+      railSteel: '#FFF5F5',
+      waterTop: '#15AABF',
+      waterDeep: '#0C8599',
+      waterSide: '#0B7285',
+      waterRight: '#095C6B',
+      treeLeaves: '#FF6B9D',
+      treeLeaves2: '#63E6BE',
+      treeTrunk: '#FFD43B',
+      lilyPad: '#FF8FAB'
+    },
+    sunset: {
+      id: 'sunset',
+      name: 'Dino Canyon',
+      skyTop: '#FF922B',
+      skyBottom: '#FFF3BF',
+      grassA: '#F7A072',
+      grassB: '#ED895B',
+      grassSide: '#D96B43',
+      grassRight: '#B85230',
+      roadTop: '#6B4F4B',
+      roadStripe: '#FFD43B',
+      roadSide: '#4E3835',
+      roadRight: '#3B2927',
+      railTop: '#8D5524',
+      railTie: '#FFE8CC',
+      railSteel: '#DEE2E6',
+      waterTop: '#4DABF7',
+      waterDeep: '#228BE6',
+      waterSide: '#1C7ED6',
+      waterRight: '#1971C2',
+      treeLeaves: '#74B816',
+      treeLeaves2: '#FFD43B',
+      treeTrunk: '#8D5524',
+      lilyPad: '#94D82D'
     }
   };
 
@@ -130,7 +180,19 @@
     puppy: { main: '#D08C60', belly: '#F5EBE0', accent: '#7F4F24', detail: '#FF758F', trail: '#E6CCB2' },
     owl: { main: '#9C6644', belly: '#EDE0D4', accent: '#FFD43B', detail: '#7F5539', trail: '#DDB892' },
     unicorn: { main: '#F8F0FC', belly: '#FFFFFF', accent: '#DA77F2', detail: '#FFD43B', trail: '#E599F7' },
-    dragon: { main: '#FF6B6B', belly: '#FFE066', accent: '#FFD43B', detail: '#C92A2A', trail: '#FF8787' }
+    dragon: { main: '#FF6B6B', belly: '#FFE066', accent: '#FFD43B', detail: '#C92A2A', trail: '#FF8787' },
+    axolotl: { main: '#FFACC7', belly: '#FFF0F6', accent: '#FF5C8A', detail: '#FF85A1', trail: '#FFACC7' },
+    capybara: { main: '#B07D56', belly: '#E6CCB2', accent: '#FF922B', detail: '#51CF66', trail: '#DDB892' },
+    koala: { main: '#ADB5BD', belly: '#F8F9FA', accent: '#495057', detail: '#868E96', trail: '#CED4DA' },
+    otter: { main: '#A46A3E', belly: '#F5EBE0', accent: '#6C4A33', detail: '#FF8FAB', trail: '#D4A373' },
+    hedgehog: { main: '#DDB892', belly: '#FFF8F0', accent: '#7F5539', detail: '#582F0E', trail: '#E6CCB2' },
+    flamingo: { main: '#FF6B9D', belly: '#FFC9DE', accent: '#2B2D42', detail: '#FF8FAB', trail: '#FFA8C5' },
+    bee: { main: '#FFD43B', belly: '#FFF9DB', accent: '#2B2D42', detail: '#E7F5FF', trail: '#FFE066' },
+    butterfly: { main: '#B197FC', belly: '#F3F0FF', accent: '#FF8FAB', detail: '#74C0FC', trail: '#D0BFFF' },
+    narwhal: { main: '#66D9E8', belly: '#E3FAFC', accent: '#FFD43B', detail: '#3BC9DB', trail: '#99E9F2' },
+    redpanda: { main: '#E8590C', belly: '#FFF4E6', accent: '#2B2D42', detail: '#FFFFFF', trail: '#FFA94D' },
+    tiger: { main: '#FF922B', belly: '#FFF4E6', accent: '#2B2D42', detail: '#FFFFFF', trail: '#FFC078' },
+    phoenix: { main: '#FF5400', belly: '#FFE066', accent: '#FFD43B', detail: '#FF0054', trail: '#FF9E00' }
   };
 
   function getWorldTheme(worldId) {
@@ -515,10 +577,41 @@
       drawVoxelBox(ctx, cam, wx - 0.20, wy - 0.04, headZ + hh, 0.10, 0.10, 0.12, st.detail);
       drawVoxelBox(ctx, cam, wx + 0.10, wy - 0.04, headZ + hh, 0.10, 0.10, 0.12, st.detail);
       drawVoxelBox(ctx, cam, wx - 0.06, wy - hd * 0.60, headZ + 0.10, 0.12, 0.10, 0.10, st.accent);
-    } else if (critterId === 'unicorn') {
+    } else if (critterId === 'unicorn' || critterId === 'narwhal') {
       drawVoxelBox(ctx, cam, wx - 0.05, wy - 0.05, headZ + hh, 0.10, 0.10, 0.26, st.detail);
-      drawVoxelBox(ctx, cam, wx - 0.18, wy - 0.02, headZ + hh, 0.09, 0.09, 0.13, st.main);
-      drawVoxelBox(ctx, cam, wx + 0.09, wy - 0.02, headZ + hh, 0.09, 0.09, 0.13, st.main);
+      if (critterId === 'unicorn') {
+        drawVoxelBox(ctx, cam, wx - 0.18, wy - 0.02, headZ + hh, 0.09, 0.09, 0.13, st.main);
+        drawVoxelBox(ctx, cam, wx + 0.09, wy - 0.02, headZ + hh, 0.09, 0.09, 0.13, st.main);
+      } else {
+        drawVoxelBox(ctx, cam, wx + bw * 0.48, wy - 0.10, z + 0.16, 0.12, 0.20, 0.14, st.detail);
+      }
+    } else if (critterId === 'axolotl') {
+      drawVoxelBox(ctx, cam, wx - hw * 0.72, wy - 0.06, headZ + 0.10, 0.14, 0.12, 0.22, st.accent);
+      drawVoxelBox(ctx, cam, wx + hw * 0.58, wy - 0.06, headZ + 0.10, 0.14, 0.12, 0.22, st.accent);
+    } else if (critterId === 'capybara') {
+      drawVoxelBox(ctx, cam, wx - 0.16, wy - hd * 0.62, headZ + 0.06, 0.32, 0.16, 0.16, st.main);
+      drawVoxelBox(ctx, cam, wx - 0.08, wy - 0.08, headZ + hh, 0.16, 0.16, 0.13, st.accent);
+      drawVoxelBox(ctx, cam, wx - 0.03, wy - 0.03, headZ + hh + 0.12, 0.06, 0.06, 0.06, st.detail);
+    } else if (critterId === 'koala' || critterId === 'otter') {
+      drawVoxelBox(ctx, cam, wx - 0.24, wy - 0.04, headZ + hh - 0.06, 0.14, 0.12, 0.16, st.main);
+      drawVoxelBox(ctx, cam, wx + 0.10, wy - 0.04, headZ + hh - 0.06, 0.14, 0.12, 0.16, st.main);
+      drawVoxelBox(ctx, cam, wx - 0.07, wy - hd * 0.58, headZ + 0.10, 0.14, 0.08, 0.12, st.accent);
+    } else if (critterId === 'hedgehog') {
+      drawVoxelBox(ctx, cam, wx - 0.24, wy + 0.04, z + 0.18, 0.48, 0.24, 0.34, st.accent);
+      drawVoxelBox(ctx, cam, wx - 0.06, wy - hd * 0.62, headZ + 0.10, 0.12, 0.10, 0.08, st.detail);
+    } else if (critterId === 'flamingo' || critterId === 'phoenix') {
+      drawVoxelBox(ctx, cam, wx - 0.09, wy - hd * 0.64, headZ + 0.08, 0.18, 0.16, 0.10, st.accent);
+      drawVoxelBox(ctx, cam, wx - 0.08, wy - 0.04, headZ + hh, 0.16, 0.18, 0.16, st.detail);
+      drawVoxelBox(ctx, cam, wx + bw * 0.48, wy - 0.12, z + 0.16, 0.14, 0.24, 0.18, st.detail);
+    } else if (critterId === 'bee' || critterId === 'butterfly') {
+      drawVoxelBox(ctx, cam, wx - bw * 0.65, wy + 0.02, z + 0.24, 0.22, 0.22, 0.16, st.detail);
+      drawVoxelBox(ctx, cam, wx + bw * 0.43, wy + 0.02, z + 0.24, 0.22, 0.22, 0.16, st.detail);
+      drawVoxelBox(ctx, cam, wx - bw * 0.52, wy - bd * 0.52, z + 0.16, bw * 1.04, bd * 1.04, 0.08, st.accent);
+    } else if (critterId === 'redpanda' || critterId === 'tiger') {
+      drawVoxelBox(ctx, cam, wx - 0.20, wy - 0.04, headZ + hh, 0.12, 0.10, 0.14, st.main);
+      drawVoxelBox(ctx, cam, wx + 0.08, wy - 0.04, headZ + hh, 0.12, 0.10, 0.14, st.main);
+      drawVoxelBox(ctx, cam, wx - 0.14, wy - hd * 0.58, headZ + 0.06, 0.28, 0.10, 0.12, st.belly);
+      drawVoxelBox(ctx, cam, wx - 0.22, wy - hd * 0.54, headZ + 0.22, 0.44, 0.05, 0.06, st.accent);
     }
 
     // Crisp cute voxel eyes on front face of head
@@ -549,6 +642,26 @@
       drawVoxelBox(ctx, cam, wx - 0.14, wy - bd * 0.55, z + 0.28, 0.11, 0.06, 0.09, '#FF6B9D');
       drawVoxelBox(ctx, cam, wx + 0.03, wy - bd * 0.55, z + 0.28, 0.11, 0.06, 0.09, '#FF6B9D');
       drawVoxelBox(ctx, cam, wx - 0.03, wy - bd * 0.56, z + 0.30, 0.06, 0.06, 0.05, '#FFD43B');
+    } else if (acc === 'flower') {
+      drawVoxelBox(ctx, cam, wx - 0.18, wy - 0.14, headZ + hh + 0.01, 0.36, 0.28, 0.07, '#51CF66');
+      drawVoxelBox(ctx, cam, wx - 0.14, wy - 0.15, headZ + hh + 0.06, 0.10, 0.10, 0.08, '#FF8FAB');
+      drawVoxelBox(ctx, cam, wx + 0.04, wy - 0.15, headZ + hh + 0.06, 0.10, 0.10, 0.08, '#FFD43B');
+    } else if (acc === 'halo') {
+      drawVoxelBox(ctx, cam, wx - 0.16, wy - 0.14, headZ + hh + 0.14, 0.32, 0.28, 0.06, '#FFE066');
+    } else if (acc === 'pirate') {
+      drawVoxelBox(ctx, cam, wx - 0.22, wy - 0.18, headZ + hh + 0.01, 0.44, 0.36, 0.14, '#2B2D42');
+      drawVoxelBox(ctx, cam, wx - 0.06, wy - 0.19, headZ + hh + 0.05, 0.12, 0.05, 0.08, '#FFFFFF');
+    } else if (acc === 'headphones') {
+      drawVoxelBox(ctx, cam, wx - 0.20, wy - 0.06, headZ + hh + 0.01, 0.40, 0.12, 0.06, '#4DABF7');
+      drawVoxelBox(ctx, cam, wx - hw * 0.62, wy - 0.08, headZ + 0.10, 0.10, 0.16, 0.18, '#FF6B9D');
+      drawVoxelBox(ctx, cam, wx + hw * 0.52, wy - 0.08, headZ + 0.10, 0.10, 0.16, 0.18, '#FF6B9D');
+    } else if (acc === 'astro') {
+      drawVoxelBox(ctx, cam, wx - 0.23, wy - 0.20, headZ + hh + 0.01, 0.46, 0.40, 0.10, '#E9ECEF');
+      drawVoxelBox(ctx, cam, wx - 0.16, wy - 0.14, headZ + hh + 0.11, 0.32, 0.28, 0.14, '#74C0FC');
+    } else if (acc === 'rainbow') {
+      drawVoxelBox(ctx, cam, wx - 0.08, wy - 0.14, headZ + hh + 0.01, 0.16, 0.28, 0.07, '#FF6B6B');
+      drawVoxelBox(ctx, cam, wx - 0.06, wy - 0.12, headZ + hh + 0.08, 0.12, 0.24, 0.07, '#FFD43B');
+      drawVoxelBox(ctx, cam, wx - 0.04, wy - 0.10, headZ + hh + 0.15, 0.08, 0.20, 0.07, '#4DABF7');
     }
 
     if (happy) {

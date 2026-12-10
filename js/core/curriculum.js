@@ -184,7 +184,6 @@
   }
 
   function pickStoryTheme(tier, op, rng) {
-    if (tier > 3) return null;
     var r = typeof rng === 'function' ? rng : Math.random;
     if (op === 'count') {
       var countThemes = [
@@ -228,7 +227,18 @@
     return null;
   }
 
+  function numberClips(n) {
+    var num = Math.floor(Number(n));
+    if (!isFinite(num) || num < 0 || num > 99) return null;
+    if (num <= 20) return ['num_' + num];
+    var tens = Math.floor(num / 10) * 10;
+    var ones = num % 10;
+    return ones === 0 ? ['num_' + tens] : ['num_' + tens, 'num_' + ones];
+  }
+
   function buildVoiceInfo(tier, op, a, b, answer, prompt, storyTheme) {
+    var aClips = numberClips(a);
+    var bClips = numberClips(b);
     if (op === 'count') {
       if (storyTheme && storyTheme.clip) {
         return {
@@ -241,59 +251,63 @@
         spokenPrompt: 'Tap each one to count! How many are there?'
       };
     }
-    if (op === '+' && a >= 0 && a <= 20 && b >= 0 && b <= 20) {
+    if (op === '+' && aClips && bClips) {
       if (storyTheme && storyTheme.clip1) {
         var joinWord = storyTheme.connector === 'plus' ? ' plus ' : ' and ';
         return {
-          voiceClips: [storyTheme.clip1, 'num_' + a, storyTheme.connector, 'num_' + b, storyTheme.endClip || 'story_altogether'],
+          voiceClips: [storyTheme.clip1].concat(aClips, [storyTheme.connector], bClips, [storyTheme.endClip || 'story_altogether']),
           spokenPrompt: storyTheme.textPrefix + a + joinWord + b + (storyTheme.endText || '! How many altogether?')
         };
       }
       return {
-        voiceClips: ['num_' + a, 'plus', 'num_' + b, 'how_many_total'],
+        voiceClips: aClips.concat(['plus'], bClips, ['how_many_total']),
         spokenPrompt: a + ' plus ' + b + '! How many altogether?'
       };
     }
-    if (op === '-' && a >= 0 && a <= 20 && b >= 0 && b <= 20) {
+    if (op === '-' && aClips && bClips) {
       if (storyTheme && storyTheme.clip1) {
         return {
-          voiceClips: [storyTheme.clip1, 'num_' + a, storyTheme.clip2, 'num_' + b, storyTheme.endClip || 'how_many_left'],
+          voiceClips: [storyTheme.clip1].concat(aClips, [storyTheme.clip2], bClips, [storyTheme.endClip || 'how_many_left']),
           spokenPrompt: storyTheme.text1 + a + storyTheme.text2 + b + (storyTheme.endText || '! How many are left?')
         };
       }
       if (tier <= 3 && a <= 10) {
         return {
-          voiceClips: ['num_' + a, 'cookies_start', 'num_' + b, 'got_eaten_left'],
+          voiceClips: aClips.concat(['cookies_start'], bClips, ['got_eaten_left']),
           spokenPrompt: a + ' cookies! ' + b + ' got eaten! How many are left?'
         };
       }
       return {
-        voiceClips: ['num_' + a, 'minus', 'num_' + b, 'how_many_left'],
+        voiceClips: aClips.concat(['minus'], bClips, ['how_many_left']),
         spokenPrompt: a + ' take away ' + b + '! How many are left?'
       };
     }
-    if (op === 'missing_add') {
+    if (op === 'missing_add' && aClips && bClips) {
       return {
-        voiceClips: [],
+        voiceClips: aClips.concat(['missing_add_1'], bClips),
         spokenPrompt: a + ' plus what makes ' + b + '?'
       };
     }
     if (op === 'place_value') {
-      return {
-        voiceClips: [],
-        spokenPrompt: Math.floor(a / 10) + ' tens and ' + b + ' ones! What number is that?'
-      };
+      var tensDigit = Math.floor(a / 10);
+      var tClips = numberClips(tensDigit);
+      if (tClips && bClips) {
+        return {
+          voiceClips: tClips.concat(['place_value_1'], bClips, ['place_value_2']),
+          spokenPrompt: tensDigit + ' tens and ' + b + ' ones! What number is that?'
+        };
+      }
     }
-    if (op === 'groups') {
+    if (op === 'groups' && aClips && bClips) {
       return {
-        voiceClips: [],
+        voiceClips: aClips.concat(['groups_1'], bClips, ['groups_2']),
         spokenPrompt: a + ' baskets with ' + b + ' berries in each! How many altogether?'
       };
     }
     if (op === 'skip') {
       return {
-        voiceClips: [],
-        spokenPrompt: 'What number comes next?'
+        voiceClips: ['skip_next'],
+        spokenPrompt: 'Count the pattern! What number comes next?'
       };
     }
     return {
@@ -1127,7 +1141,7 @@
         nextStats.recentResults = [];
         nextStats.streak = 0;
         nextStats.consecutiveMisses = 0;
-      } else if (activeStats.consecutiveMisses >= 5 && activeTier > 0) {
+      } else if (activeStats.consecutiveMisses >= 3 && activeTier > 0) {
         profile.currentTier = activeTier - 1;
         demoted = true;
         activeStats.consecutiveMisses = 0;

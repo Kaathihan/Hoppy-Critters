@@ -79,7 +79,7 @@
     };
   }
 
-  runTest('1. Storage v2 defaults (Level 0, 12 critters, 4 worlds) & v1 migration', function () {
+  runTest('1. Storage v2 defaults (Level 0, 24 critters, 6 worlds) & v1 migration', function () {
     Storage._setStorageBackend(null);
     var p = Storage.resetProfile();
     assertEqual(p.version, 2);
@@ -87,8 +87,10 @@
     assertEqual(p.coins, 0);
     assertEqual(p.voiceEnabled, true);
     assertEqual(p.selectedWorld, 'meadow');
-    assertEqual(Storage.CRITTER_CATALOG.length, 12);
-    assertEqual(Storage.WORLD_CATALOG.length, 4);
+    assertEqual(Storage.CRITTER_CATALOG.length, 24);
+    assertEqual(Storage.WORLD_CATALOG.length, 6);
+    assertEqual(Storage.ACCESSORY_CATALOG.length, 12);
+    assertEqual(Storage.TRAIL_CATALOG.length, 6);
 
     // Migrate v1 profile seamlessly
     var migrated = Storage.normalizeProfile({
@@ -320,25 +322,25 @@
     assertEqual(rQ.mode, 'pattern');
 
     var stickers = App.getStickerShelf(p);
-    assertEqual(stickers.length, 8);
+    assertEqual(stickers.length, 12);
   });
 
-  runTest('8. Full 12-critter Prize Machine hatch sequence -> Golden Crown + 4th World', function () {
+  runTest('8. Full 24-critter Prize Machine hatch sequence -> Golden Crown + 6 Worlds', function () {
     var p = Storage.resetProfile();
-    p.coins = 400;
+    p.coins = 1200;
     Storage.saveProfile(p);
     var seen = {};
     seen[p.selectedCritter] = true;
     var rng = makeRng(99);
-    for (var i = 0; i < 11; i++) {
+    for (var i = 0; i < 23; i++) {
       var res = Storage.hatchPrizeCritter(p, rng);
       assertEqual(res.ok, true);
       assert(res.critter && !seen[res.critter.id], 'unique critter #' + (i + 2));
       seen[res.critter.id] = true;
     }
-    assertEqual(p.unlockedCritters.length, 12);
+    assertEqual(p.unlockedCritters.length, 24);
     var worlds = Storage.getUnlockedWorldsForCritters(p.unlockedCritters);
-    assertEqual(worlds.length, 4, 'all 4 worlds unlocked');
+    assertEqual(worlds.length, 6, 'all 6 worlds unlocked');
 
     var crownRes = Storage.hatchPrizeCritter(p, rng);
     assertEqual(crownRes.ok, true);
@@ -346,13 +348,17 @@
     assertEqual(p.goldenCrowns, 1);
   });
 
-  runTest('9. Level 0-8 Curriculum 200-iteration fuzz check (non-empty spokenPrompt & valid visuals)', function () {
+  runTest('9. Level 0-8 Curriculum 200-iteration fuzz check (non-empty spokenPrompt, voiceClips & valid visuals)', function () {
     var rng = makeRng(202611);
     for (var lvl = 0; lvl <= 8; lvl++) {
       for (var n = 0; n < 200; n++) {
         var q = Curriculum.generateQuestion(lvl, { rng: rng });
         assert(q.choices.indexOf(q.answer) !== -1, 'answer in choices');
         assert(new Set(q.choices).size === 3, '3 unique choices');
+        assert(Array.isArray(q.voiceClips) && q.voiceClips.length > 0, 'tier ' + lvl + ' has voiceClips');
+        for (var vc = 0; vc < q.voiceClips.length; vc++) {
+          assert(Object.prototype.hasOwnProperty.call(Voice.CLIP_MANIFEST, q.voiceClips[vc]), 'clip in manifest: ' + q.voiceClips[vc]);
+        }
         assert(typeof q.spokenPrompt === 'string' && q.spokenPrompt.length > 4, 'spokenPrompt non-empty');
         assert(q.visual && typeof q.visual.type === 'string', 'visual descriptor present');
       }

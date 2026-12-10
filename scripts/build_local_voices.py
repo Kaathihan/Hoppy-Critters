@@ -84,6 +84,19 @@ CLIPS: dict[str, str] = {
     "celebrate_3": "Look at you go! Shiny coins!",
     "milestone_up": "Woohoo! Your critter powered up! Ready for bigger adventures?",
     "new_hat": "Ooh! You unlocked a cute new style for your critter!",
+    "num_30": "Thirty",
+    "num_40": "Forty",
+    "num_50": "Fifty",
+    "num_60": "Sixty",
+    "num_70": "Seventy",
+    "num_80": "Eighty",
+    "num_90": "Ninety",
+    "missing_add_1": "plus what makes",
+    "place_value_1": "tens and",
+    "place_value_2": "ones! What number is that?",
+    "groups_1": "baskets with",
+    "groups_2": "berries in each! How many altogether?",
+    "skip_next": "Count the pattern! What number comes next?",
 }
 
 

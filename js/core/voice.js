@@ -25,6 +25,13 @@
     num_18: 'Eighteen',
     num_19: 'Nineteen',
     num_20: 'Twenty',
+    num_30: 'Thirty',
+    num_40: 'Forty',
+    num_50: 'Fifty',
+    num_60: 'Sixty',
+    num_70: 'Seventy',
+    num_80: 'Eighty',
+    num_90: 'Ninety',
     welcome: 'Hi friend! Pick a game to play!',
     count_items: 'Tap each one to count! Then pick the matching door!',
     plus: 'plus',
@@ -67,7 +74,13 @@
     celebrate_2: 'High five! That was super smart!',
     celebrate_3: 'Look at you go! Shiny coins!',
     milestone_up: 'Woohoo! Your critter powered up! Ready for bigger adventures?',
-    new_hat: 'Ooh! You unlocked a cute new style for your critter!'
+    new_hat: 'Ooh! You unlocked a cute new style for your critter!',
+    missing_add_1: 'plus what makes',
+    place_value_1: 'tens and',
+    place_value_2: 'ones! What number is that?',
+    groups_1: 'baskets with',
+    groups_2: 'berries in each! How many altogether?',
+    skip_next: 'Count the pattern! What number comes next?'
   };
 
   var enabled = true;
@@ -455,8 +468,12 @@
   function speakNumber(n) {
     if (!enabled) return false;
     var num = Number(n);
-    if (isFinite(num) && Math.floor(num) === num && num >= 0 && num <= 20) {
-      return speakClip('num_' + num);
+    if (isFinite(num) && Math.floor(num) === num && num >= 0 && num <= 99) {
+      if (num <= 20) return speakClip('num_' + num);
+      var tens = Math.floor(num / 10) * 10;
+      var ones = num % 10;
+      var seq = ones === 0 ? ['num_' + tens] : ['num_' + tens, 'num_' + ones];
+      return speakSequence(seq, String(num));
     }
     return speakText(String(n));
   }

@@ -170,6 +170,8 @@
     var distance = 0;
     var sessionCoins = 0;
     var pendingCoins = 0;
+    var freeLaneCoinsSinceGate = 0;
+    var MAX_FREE_COINS_PER_GATE = 1;
     var sessionCorrect = 0;
     var pendingCorrect = 0;
     var sessionAttempts = 0;
@@ -653,18 +655,40 @@
       return false;
     }
 
+    function spawnHopTrail(col, row) {
+      var trailId = profile && profile.selectedTrail ? profile.selectedTrail : 'none';
+      if (trailId === 'none') return;
+      var colors = ['#FFD43B'];
+      if (storage && Array.isArray(storage.TRAIL_CATALOG)) {
+        for (var i = 0; i < storage.TRAIL_CATALOG.length; i++) {
+          if (storage.TRAIL_CATALOG[i].id === trailId && Array.isArray(storage.TRAIL_CATALOG[i].colors)) {
+            colors = storage.TRAIL_CATALOG[i].colors;
+            break;
+          }
+        }
+      }
+      for (var p = 0; p < 5; p++) {
+        spawnParticles(col, row, 0.25, colors[p % colors.length], 2);
+      }
+    }
+
     function checkCoinPickup() {
       var lane = lanes[player.row];
       if (!lane || !lane.coin || lane.coin.collected) return;
       if (Math.round(lane.coin.col) === player.col) {
         lane.coin.collected = true;
-        sessionCoins += 1;
-        pendingCoins += 1;
         playSfx('star');
         spawnParticles(player.col, player.row, 0.5, '#FFD43B', 8);
-        spawnPopup(player.col, player.row, '+1 🪙', '#FFD43B');
-        if (autoSave) commitSession();
-        emit('coin_collected', { coins: sessionCoins, totalProfileCoins: profile.coins });
+        if (freeLaneCoinsSinceGate < MAX_FREE_COINS_PER_GATE) {
+          freeLaneCoinsSinceGate += 1;
+          sessionCoins += 1;
+          pendingCoins += 1;
+          spawnPopup(player.col, player.row, '+1 🪙', '#FFD43B');
+          if (autoSave) commitSession();
+          emit('coin_collected', { coins: sessionCoins, totalProfileCoins: profile.coins });
+        } else {
+          spawnPopup(player.col, player.row, '+1 ⭐', '#74C0FC');
+        }
       }
     }
 
@@ -1052,6 +1076,7 @@
       player.facing = dx !== 0 ? (dx > 0 ? 1 : -1) : player.facing;
       playSfx('hop');
       spawnParticles(player.startCol, player.startRow, 0.08, '#FFFFFF', 4);
+      spawnHopTrail(player.startCol, player.startRow);
       emit('hop_start', { row: nextRow, col: nextCol });
       return true;
     }
@@ -1108,6 +1133,7 @@
         lastClearedZoneId = z.id;
         activeZoneId = null;
         visualHintActive = false;
+        freeLaneCoinsSinceGate = 0;
 
         sessionCorrect += 1;
         pendingCorrect += 1;
@@ -1125,11 +1151,19 @@
         playSfx('door_open');
 
         var unlockedAcc = null;
-        if (profile && storage && typeof storage.unlockNextAccessory === 'function') {
+        if (profile && storage) {
           if (adaptResult.promoted || (streak > 0 && streak % 3 === 0)) {
-            var accRes = storage.unlockNextAccessory(profile);
-            if (accRes && accRes.unlocked && accRes.accessory) {
-              unlockedAcc = accRes.accessory;
+            if (streak % 6 === 0 && typeof storage.unlockNextTrail === 'function') {
+              var trRes = storage.unlockNextTrail(profile);
+              if (trRes && trRes.unlocked && trRes.trail) unlockedAcc = trRes.trail;
+            }
+            if (!unlockedAcc && typeof storage.unlockNextAccessory === 'function') {
+              var accRes = storage.unlockNextAccessory(profile);
+              if (accRes && accRes.unlocked && accRes.accessory) unlockedAcc = accRes.accessory;
+            }
+            if (!unlockedAcc && typeof storage.unlockNextTrail === 'function') {
+              var trRes2 = storage.unlockNextTrail(profile);
+              if (trRes2 && trRes2.unlocked && trRes2.trail) unlockedAcc = trRes2.trail;
             }
           }
         }

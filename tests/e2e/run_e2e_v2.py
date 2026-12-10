@@ -165,8 +165,8 @@ def main() -> int:
         time.sleep(0.15)
 
         critter_pill = cdp.get_text('[data-testid="critter-count-pill"]')
-        if "2 / 12" not in critter_pill:
-            raise AssertionError(f"Expected 2 / 12 critters after hatching, got {critter_pill!r}")
+        if "2 / 24" not in critter_pill:
+            raise AssertionError(f"Expected 2 / 24 critters after hatching, got {critter_pill!r}")
         if cdp.is_disabled('[data-testid="world-btn-candy"]'):
             raise AssertionError("Expected Candy Creek world to unlock at 2 critters")
         print("PASS: 4. Mystery Prize Machine hatched critter #2 & unlocked Candy Creek")

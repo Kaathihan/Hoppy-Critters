@@ -11,7 +11,11 @@
     { id: 'coin_50', icon: '💰', label: '50 Coins', check: function (p) { return (p.lifetimeCoins || 0) >= 50; } },
     { id: 'squad_3', icon: '🐾', label: '3 Pals', check: function (p) { return Array.isArray(p.unlockedCritters) && p.unlockedCritters.length >= 3; } },
     { id: 'world_2', icon: '🍭', label: 'New World', check: function (p) { return Array.isArray(p.unlockedCritters) && p.unlockedCritters.length >= 2; } },
-    { id: 'squad_6', icon: '🌈', label: '6 Pals', check: function (p) { return Array.isArray(p.unlockedCritters) && p.unlockedCritters.length >= 6; } }
+    { id: 'squad_6', icon: '🌈', label: '6 Pals', check: function (p) { return Array.isArray(p.unlockedCritters) && p.unlockedCritters.length >= 6; } },
+    { id: 'squad_12', icon: '🦋', label: '12 Pals', check: function (p) { return Array.isArray(p.unlockedCritters) && p.unlockedCritters.length >= 12; } },
+    { id: 'world_6', icon: '🌋', label: 'All Worlds', check: function (p) { return Array.isArray(p.unlockedCritters) && p.unlockedCritters.length >= 14; } },
+    { id: 'squad_24', icon: '🏆', label: '24 Pals', check: function (p) { return Array.isArray(p.unlockedCritters) && p.unlockedCritters.length >= 24; } },
+    { id: 'style_3', icon: '✨', label: 'Stylist', check: function (p) { return (Array.isArray(p.unlockedAccessories) ? p.unlockedAccessories.length : 1) + (Array.isArray(p.unlockedTrails) ? p.unlockedTrails.length : 1) >= 5; } }
   ];
 
   function clampTier(tier) {
@@ -371,6 +375,32 @@
           Voxel3D.drawCritterPortrait(hubCritterCanvas, profile.selectedCritter, (Date.now() - hubStartMs) / 1000, profile.selectedWorld, profile.selectedAccessory);
         });
       }
+      var hatCycleBtn = document.querySelector('[data-testid="cycle-hat-btn"]');
+      if (hatCycleBtn && !hatCycleBtn.dataset.bound) {
+        hatCycleBtn.dataset.bound = '1';
+        hatCycleBtn.addEventListener('click', function () {
+          var accs = Array.isArray(profile.unlockedAccessories) ? profile.unlockedAccessories : ['none'];
+          if (accs.length <= 1) return;
+          var curIdx = accs.indexOf(profile.selectedAccessory || 'none');
+          profile.selectedAccessory = accs[(curIdx + 1) % accs.length];
+          saveCurrentProfile();
+          if (Audio && typeof Audio.play === 'function') Audio.play('click');
+          renderHub();
+        });
+      }
+      var trailCycleBtn = document.querySelector('[data-testid="cycle-trail-btn"]');
+      if (trailCycleBtn && !trailCycleBtn.dataset.bound) {
+        trailCycleBtn.dataset.bound = '1';
+        trailCycleBtn.addEventListener('click', function () {
+          var trs = Array.isArray(profile.unlockedTrails) ? profile.unlockedTrails : ['none'];
+          if (trs.length <= 1) return;
+          var curIdx = trs.indexOf(profile.selectedTrail || 'none');
+          profile.selectedTrail = trs[(curIdx + 1) % trs.length];
+          saveCurrentProfile();
+          if (Audio && typeof Audio.play === 'function') Audio.play('click');
+          renderHub();
+        });
+      }
       function tick() {
         if (activeScreen !== 'hub') {
           hubAnimRaf = null;
@@ -405,6 +435,25 @@
       if (eggProgressEl) eggProgressEl.textContent = '🥚 ' + Math.min(coins, cost) + ' / ' + cost;
       if (bestDistanceEl) bestDistanceEl.textContent = '👑 ' + (profile.bestDistance || 0);
       if (critterCountEl) critterCountEl.textContent = '🐾 ' + unlockedCount + ' / ' + totalCritters;
+
+      var hatBtn = document.querySelector('[data-testid="cycle-hat-btn"]');
+      if (hatBtn && Array.isArray(Storage.ACCESSORY_CATALOG)) {
+        var curAcc = Storage.ACCESSORY_CATALOG[0];
+        for (var ai = 0; ai < Storage.ACCESSORY_CATALOG.length; ai++) {
+          if (Storage.ACCESSORY_CATALOG[ai].id === profile.selectedAccessory) { curAcc = Storage.ACCESSORY_CATALOG[ai]; break; }
+        }
+        var accTotal = Array.isArray(profile.unlockedAccessories) ? profile.unlockedAccessories.length : 1;
+        hatBtn.textContent = curAcc.emoji + ' ' + curAcc.name + (accTotal > 1 ? ' (' + accTotal + ')' : '');
+      }
+      var trailBtn = document.querySelector('[data-testid="cycle-trail-btn"]');
+      if (trailBtn && Array.isArray(Storage.TRAIL_CATALOG)) {
+        var curTr = Storage.TRAIL_CATALOG[0];
+        for (var ti = 0; ti < Storage.TRAIL_CATALOG.length; ti++) {
+          if (Storage.TRAIL_CATALOG[ti].id === profile.selectedTrail) { curTr = Storage.TRAIL_CATALOG[ti]; break; }
+        }
+        var trTotal = Array.isArray(profile.unlockedTrails) ? profile.unlockedTrails.length : 1;
+        trailBtn.textContent = curTr.emoji + ' ' + curTr.name + (trTotal > 1 ? ' (' + trTotal + ')' : '');
+      }
 
       var critterInfo = Storage.getCritterById(profile.selectedCritter);
       if (hubCritterNameEl) hubCritterNameEl.textContent = critterInfo.name;

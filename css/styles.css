@@ -279,6 +279,30 @@ textarea:focus-visible {
   flex: 1;
 }
 
+.style-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.style-pill-btn {
+  border: 2px solid #dee2e6;
+  background: #f8f9fa;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #343a40;
+  cursor: pointer;
+}
+
+.style-pill-btn:hover {
+  background: #e7f5ff;
+  border-color: #74c0fc;
+}
+
 .buddy-name {
   font-size: 26px;
   font-weight: 900;
